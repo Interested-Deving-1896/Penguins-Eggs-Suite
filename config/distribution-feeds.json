@@ -25,11 +25,16 @@
         "4me2export",
         "4me2ppa"
       ],
-      "observed_public_key_files": [
-        "KEY.asc"
-      ],
       "license_review_status": "pending",
-      "notes": "Integrate repository endpoints, package metadata and verification/publishing tooling only. Do not copy package payloads or signing material into the Suite."
+      "notes": "Integrate repository endpoints, package metadata and verification/publishing tooling only. Do not copy package payloads or signing material into the Suite.",
+      "key_file_evidence": [
+        {
+          "path": "KEY.asc",
+          "state": "present",
+          "format": "armored PGP public-key block",
+          "verification_status": "fingerprint_unverified"
+        }
+      ]
     },
     {
       "id": "ubuntu-ppa",
@@ -47,11 +52,16 @@
         "Release",
         "Release.gpg"
       ],
-      "observed_public_key_files": [
-        "KEY.gpg"
-      ],
       "license_review_status": "pending",
-      "notes": "Integrate APT feed metadata and publisher/verification tooling only. Keep generated indexes, signed release metadata, package payloads and signing operations in the distribution system."
+      "notes": "Integrate APT feed metadata and publisher/verification tooling only. Keep generated indexes, signed release metadata, package payloads and signing operations in the distribution system.",
+      "key_file_evidence": [
+        {
+          "path": "KEY.gpg",
+          "state": "empty",
+          "format": "zero-byte file",
+          "verification_status": "unusable"
+        }
+      ]
     }
   ]
 }
