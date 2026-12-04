@@ -26,3 +26,16 @@ This is a first-pass root-license evidence check at the exact source commits pin
 6. Record an explicit reviewed decision and only then change the corresponding manifest status from `pending` to `approved` or `blocked`.
 
 Until these gates are complete, FSA preflight should correctly report the manifest as blocked. Root LICENSE presence alone is not approval.
+
+
+## Additional pinned-tree findings (2026-12-04)
+
+- **Legacy license metadata conflict:** at the pinned penguins-eggs commit, root LICENSE expressly offers MIT or GNU GPL version 2, but root package.json declares only MIT. This is unresolved; retain the provisional MIT OR GPL-2.0-only evidence only as a description of the root LICENSE, not as a settled project-wide SPDX decision.
+- **Legacy submodules:** the pinned penguins-eggs tree contains 15 gitlinks declared in .gitmodules (14 integration dependencies and one test fixture). Exact gitlink commit SHAs and paths are recorded in SOURCE-SUBMODULE-AUDIT.md. Each dependency needs its own license/provenance review.
+- **eggs-gui submodule declarations:** its pinned .gitmodules declares 15 external repositories. The recursive tree response did not expose matching gitlink commit objects, so checkout state and pinned commits must be reconciled. Its root README describes a four-interface GUI, while root package.json names @openos-project/eggs-ai and points to a GitLab eggs-ai repository. Resolve the repository/package identity and component boundaries before import. Several nested vendor/infra-dashboard/**/LICENSE files also require component-level review.
+- **penguins-gui:** no root license file was found; its Go module path is github.com/pieroproietti/penguins-gui. Establish the intended license and upstream/fork provenance before import.
+- **Distribution feeds:** penguins-eggs-repo contains architecture/package-feed directories and KEY.asc; penguins-eggs-ppa contains APT release/index metadata and KEY.gpg. These are external distribution systems, not application source roots. They have been moved out of the FSA source-import manifest into config/distribution-feeds.json; keep package payloads, generated indexes, signing operations and all signing material outside the source monorepo. Public key files are trust anchors and must be verified through a separately documented key-rotation/fingerprint policy.
+
+The feed repositories still lack root license evidence in the inspected common locations. Their feed metadata, package artifacts, publication scripts, trademarks and other assets need provenance and redistribution review before reuse. This does not block treating them as external feeds, but it does block copying or redistributing their contents.
+
+All five code-source records and both external feed records remain pending. No source import is approved.
