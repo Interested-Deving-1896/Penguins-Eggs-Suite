@@ -26,7 +26,7 @@ This inventory covers the seven requested projects. Five code repositories are p
 - The legacy source has 15 gitlinks (14 integration dependencies and one test fixture). The eggs-gui .gitmodules file declares 15 external repositories, but the recursive tree did not expose matching gitlink commits; reconcile this before import. See SOURCE-SUBMODULE-AUDIT.md.
 - The eggs-gui root README describes a multi-interface GUI, but its root package metadata identifies @openos-project/eggs-ai and a GitLab eggs-ai repository. Resolve this repository/package identity discrepancy before defining import boundaries.
 - The legacy root LICENSE offers MIT or GPL-2.0, while root package metadata says MIT only. This remains a licensing blocker.
-- The package repository and PPA contain feed metadata and public key files. Connect them through feed definitions, verification and publishing services; do not import package payloads or signing material into application source.
+- The native package repository contains an armored PGP public-key block whose fingerprint is not yet verified. The PPA's KEY.gpg is zero-byte and unusable at the pinned revision. Connect the feeds through verification/publishing services only after a valid key and fingerprint/rotation policy are established; do not import package payloads or signing material into application source.
 - All five code sources and both feeds remain pending full provenance/license review. See LICENSE-REVIEW.md.
 
 ## Initial non-goals
