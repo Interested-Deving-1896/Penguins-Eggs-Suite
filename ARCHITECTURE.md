@@ -39,6 +39,8 @@ The backend contract is proposed in [Generation Backend Contract](docs/GENERATIO
 
 The legacy backend remains usable and maintained as its own generation, not merely a migration archive. The next backend remains the forward-development lineage. GME coordinates lineage and migration metadata but does not collapse the two backends.
 
+The generations also have different implementation boundaries: the legacy All-features line is Node.js/TypeScript with oclif, while the next-generation oa-tools line uses a C workhorse and Go orchestration. The Suite contract must therefore be runtime-neutral and adapters must use explicit process/API/CLI boundaries; do not assume shared language internals or bulk-copy legacy TypeScript into the next generation. Port capabilities by behavior, compatibility classification and tests. The separate oa-tools GME port inventory PR #13 remains draft and is not proof of full feature parity; keep generation capabilities marked partial/unsupported until verified against the exact pinned revisions.
+
 ## Component boundaries
 
 ### Core and CLI
