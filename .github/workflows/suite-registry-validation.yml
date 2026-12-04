@@ -13,7 +13,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref }}
+          ref: refs/pull/1/head
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@v5
