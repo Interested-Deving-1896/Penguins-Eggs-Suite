@@ -39,3 +39,5 @@ Until these gates are complete, FSA preflight should correctly report the manife
 The feed repositories still lack root license evidence in the inspected common locations. Their feed metadata, package artifacts, publication scripts, trademarks and other assets need provenance and redistribution review before reuse. This does not block treating them as external feeds, but it does block copying or redistributing their contents.
 
 All five code-source records and both external feed records remain pending. No source import is approved.
+
+- **Distribution key-file check:** the native repository's KEY.asc begins with an armored PGP public-key block, but its fingerprint/expiry/revocation status has not been verified. The PPA repository's KEY.gpg is a zero-byte file at the pinned commit and is not a usable verification key. Do not treat the PPA Release.gpg signature as verified until a valid public key and independently checked fingerprint/rotation policy are supplied.
