@@ -59,7 +59,8 @@
           "source_ref",
           "source_commit",
           "integration_mode",
-          "license_review_status"
+          "license_review_status",
+          "key_file_evidence"
         ],
         "properties": {
           "id": {
