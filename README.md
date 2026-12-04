@@ -31,9 +31,12 @@ The initial main branch contains the manually created repository's original Init
 - [Architecture](ARCHITECTURE.md)
 - [Generation Backend Contract](docs/GENERATION-BACKEND-CONTRACT.md)
 - [Source repository inventory](SOURCE-REPOSITORIES.md)
+- [Initial license review](LICENSE-REVIEW.md)
 - [Migration plan](MIGRATION-PLAN.md)
 - [Pinned source manifest](config/source-repositories.json)
 - [Generation backend registry](config/generation-backends.json)
+- [Backend registry schema](schema/generation-backend-registry.schema.json)
+- [Backend wire-envelope schema](schema/generation-backend-envelope.schema.json)
 
 ## Core principles
 
