@@ -11,29 +11,29 @@
 
 Record each source tree, branches/tags, recent history, license/notices, submodules, LFS usage, build/test workflows, generated files, releases, open PRs and downstream mirrors. Audit core/CLI entrypoints and plugin contracts; compare GUI capabilities and protocols; establish GME generation lineage; and classify distribution artifacts and signing boundaries.
 
-## Phase 2 — Monorepo foundation
+## Phase 2 — Monorepo foundation and backend contract
 
-Establish contribution, security, license and release policies; validate the source manifest; define shared API/CLI/event contracts; and add root build/test orchestration without disabling source-specific workflows.
+Establish contribution, security, license and release policies; validate the source manifest; define the versioned Suite backend contract and generation registry; and add root build/test orchestration without disabling source-specific workflows. Register both generations as independent backends. Do not set a global default until compatibility and support evidence justify a reviewed policy.
 
 ## Phase 3 — Core/CLI import
 
-Import penguins-eggs-integrations with source history and notices preserved. Separate stable core runtime/CLI from optional integration packages, preserve tests, and keep upstream synchronization reviewable.
+Import penguins-eggs-integrations with source history and notices preserved. Separate stable core runtime/CLI from optional integration packages, preserve tests, and keep upstream synchronization reviewable. Implement the Suite backend manager above the generation adapters, not inside either generation.
 
 ## Phase 4 — Frontend assimilation
 
-Import eggs-gui and penguins-gui histories independently. Build a feature/architecture matrix, consolidate shared contracts and SDKs, retain Fyne workflows and daemon/TUI/web capabilities, and run CLI-to-daemon-to-frontend end-to-end tests.
+Import eggs-gui and penguins-gui histories independently. Build a feature/architecture matrix, consolidate shared contracts and SDKs, retain Fyne workflows and daemon/TUI/web capabilities, and run CLI-to-daemon-to-frontend end-to-end tests. Add explicit backend selection and active-generation visibility to each supported frontend.
 
-## Phase 5 — Product generations
+## Phase 5 — Product generation backends
 
-Coordinate with FSA GME and the integrations repository generation registry. Preserve both histories and the all-features snapshot. Map successor/legacy responsibilities before moving paths. Do not rename, delete, rewrite or publish upstream changes without a separately reviewed migration decision.
+Coordinate with FSA GME and the integrations repository generation registry. Import `oa-tools` as the next-generation backend and the `penguins-eggs` All-features lineage as the legacy backend, preserving both histories and the all-features snapshot. Implement independent adapters against the Suite contract; validate each backend separately and through the same frontend/control-plane workflows. Keep their dependency graphs, release lifecycles and compatibility matrices independent. Do not silently switch generations or treat legacy as an archive. Do not rename, delete, rewrite or publish upstream changes without a separately reviewed migration decision.
 
 ## Phase 6 — Distribution integration
 
-Integrate feed definitions, package metadata validation and publication tooling. Keep package artifacts, private signing material and generated indexes outside application source. Add reproducible feed verification and signing-key safety checks.
+Integrate feed definitions, package metadata validation and publication tooling. Keep package artifacts, private signing material and generated indexes outside application source. Add reproducible feed verification and signing-key safety checks. Ensure each package/release record identifies its backend generation and source version.
 
 ## Phase 7 — End-to-end acceptance
 
-Build and test CLI, core services, TUI, desktop and web; verify authorization and privileged-operation boundaries; validate supported distro/package workflows; confirm provenance, licenses, SBOMs, release manifests and rollback procedures. Release only after required checks pass.
+Build and test each backend independently; exercise backend discovery/selection, CLI, core services, TUI, desktop and web; verify authorization and privileged-operation boundaries; validate supported distro/package workflows; confirm provenance, licenses, SBOMs, release manifests and rollback procedures. Test unavailable-backend and incompatible-environment behavior, including explicit errors and no implicit cross-generation fallback. Release only after required checks pass.
 
 ## Safety gates
 
