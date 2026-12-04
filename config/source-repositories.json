@@ -26,7 +26,7 @@
       "url": "https://github.com/Interested-Deving-1896/eggs-gui",
       "ref": "master",
       "commit_sha": "9115d7a71be0c0b3ac62c5b80abd3edb10481cfa",
-      "path": "frontend/desktop/eggs-gui",
+      "path": "frontend/eggs-gui",
       "license_evidence": {
         "spdx_expression": "NOASSERTION",
         "evidence_url": "https://github.com/Interested-Deving-1896/eggs-gui",
