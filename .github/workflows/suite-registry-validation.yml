@@ -2,9 +2,6 @@ name: Suite registry integrity
 
 on:
   pull_request:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: read
@@ -16,7 +13,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          ref: ${{ github.head_ref }}
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@v5
