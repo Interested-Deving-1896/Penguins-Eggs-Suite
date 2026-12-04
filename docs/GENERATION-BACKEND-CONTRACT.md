@@ -64,7 +64,7 @@ Every result/event should carry:
 - `status` and timestamp
 - structured `progress`, `warnings`, `errors` and artifact references as applicable
 
-Use JSON Schema (or an equivalent language-neutral schema) for wire payload validation. The schema must reject unknown backend IDs, unsupported contract versions and malformed authorization references.
+Use the versioned schemas [generation-backend-registry.schema.json](../schema/generation-backend-registry.schema.json) and [generation-backend-envelope.schema.json](../schema/generation-backend-envelope.schema.json) for registry and wire-payload validation. The runtime loader must also enforce cross-field constraints (for example, that any configured default matches a registered backend ID). The schema must reject unknown backend IDs, unsupported contract versions and malformed authorization references.
 
 ## Generation selection
 
