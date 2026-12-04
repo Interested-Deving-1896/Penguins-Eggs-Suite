@@ -16,9 +16,9 @@
       "path": "core/penguins-eggs-integrations",
       "license_evidence": {
         "spdx_expression": "MIT",
-        "evidence_url": "https://github.com/Interested-Deving-1896/penguins-eggs-integrations",
+        "evidence_url": "https://github.com/Interested-Deving-1896/penguins-eggs-integrations/blob/7a3a35757c9c18ddd23465b13735cf55ac8431a2/LICENSE",
         "review_status": "pending",
-        "review_note": "Pinned source inventory only; license and notice review is required before import."
+        "review_note": "Root LICENSE inspected at pinned source commit; full dependency and file-level provenance review remains pending."
       }
     },
     {
@@ -28,10 +28,10 @@
       "commit_sha": "9115d7a71be0c0b3ac62c5b80abd3edb10481cfa",
       "path": "frontend/eggs-gui",
       "license_evidence": {
-        "spdx_expression": "NOASSERTION",
-        "evidence_url": "https://github.com/Interested-Deving-1896/eggs-gui",
+        "spdx_expression": "MIT",
+        "evidence_url": "https://github.com/Interested-Deving-1896/eggs-gui/blob/9115d7a71be0c0b3ac62c5b80abd3edb10481cfa/LICENSE",
         "review_status": "pending",
-        "review_note": "Pinned source inventory only; license and notice review is required before import."
+        "review_note": "Root LICENSE inspected at pinned source commit; full dependency and file-level provenance review remains pending."
       }
     },
     {
@@ -44,7 +44,7 @@
         "spdx_expression": "NOASSERTION",
         "evidence_url": "https://github.com/Interested-Deving-1896/penguins-gui",
         "review_status": "pending",
-        "review_note": "Pinned source inventory only; license and notice review is required before import."
+        "review_note": "No root LICENSE, LICENSE.md, COPYING, or COPYING.md was found at the pinned ref during the initial check; inspect nested notices, package metadata and artifact provenance before any import."
       }
     },
     {
@@ -55,9 +55,9 @@
       "path": "products/generations/next",
       "license_evidence": {
         "spdx_expression": "MIT",
-        "evidence_url": "https://github.com/Interested-Deving-1896/oa-tools",
+        "evidence_url": "https://github.com/Interested-Deving-1896/oa-tools/blob/665afd89b7d77f2c8033654a0ff2a54ddf9005a0/LICENSE",
         "review_status": "pending",
-        "review_note": "Pinned source inventory only; license and notice review is required before import."
+        "review_note": "Root LICENSE inspected at pinned source commit; full dependency and file-level provenance review remains pending."
       }
     },
     {
@@ -67,10 +67,10 @@
       "commit_sha": "6dec057e70b5069e60e3d8330824e9040a773a75",
       "path": "products/generations/legacy",
       "license_evidence": {
-        "spdx_expression": "NOASSERTION",
-        "evidence_url": "https://github.com/Interested-Deving-1896/penguins-eggs",
+        "spdx_expression": "MIT OR GPL-2.0-only",
+        "evidence_url": "https://github.com/Interested-Deving-1896/penguins-eggs/blob/6dec057e70b5069e60e3d8330824e9040a773a75/LICENSE",
         "review_status": "pending",
-        "review_note": "Pinned source inventory only; license and notice review is required before import."
+        "review_note": "Root LICENSE states dual licensing under MIT or GNU GPL version 2; confirm exact SPDX interpretation and downstream file-level notices before import."
       }
     },
     {
@@ -83,7 +83,7 @@
         "spdx_expression": "NOASSERTION",
         "evidence_url": "https://github.com/Interested-Deving-1896/penguins-eggs-repo",
         "review_status": "pending",
-        "review_note": "Pinned source inventory only; license and notice review is required before import."
+        "review_note": "No root LICENSE, LICENSE.md, COPYING, or COPYING.md was found at the pinned ref during the initial check; inspect nested notices, package metadata and artifact provenance before any import."
       }
     },
     {
@@ -96,7 +96,7 @@
         "spdx_expression": "NOASSERTION",
         "evidence_url": "https://github.com/Interested-Deving-1896/penguins-eggs-ppa",
         "review_status": "pending",
-        "review_note": "Pinned source inventory only; license and notice review is required before import."
+        "review_note": "No root LICENSE, LICENSE.md, COPYING, or COPYING.md was found at the pinned ref during the initial check; inspect nested notices, package metadata and artifact provenance before any import."
       }
     }
   ]
