@@ -43,27 +43,11 @@
         },
         {
           "type": "object",
-          "additionalProperties": false,
           "required": [
-            "contract_version",
-            "backend_id",
-            "operation_id",
             "operation",
             "parameters"
           ],
           "properties": {
-            "contract_version": {
-              "const": "v1"
-            },
-            "backend_id": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9-]{0,31}$"
-            },
-            "operation_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
             "operation": {
               "type": "string",
               "minLength": 1
@@ -84,7 +68,8 @@
             }
           }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "result": {
       "allOf": [
@@ -93,28 +78,12 @@
         },
         {
           "type": "object",
-          "additionalProperties": false,
           "required": [
-            "contract_version",
-            "backend_id",
-            "operation_id",
             "backend_version",
             "source_revision",
             "status"
           ],
           "properties": {
-            "contract_version": {
-              "const": "v1"
-            },
-            "backend_id": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9-]{0,31}$"
-            },
-            "operation_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
             "backend_version": {
               "type": "string",
               "minLength": 1
@@ -166,7 +135,8 @@
             }
           }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "event": {
       "allOf": [
@@ -175,29 +145,13 @@
         },
         {
           "type": "object",
-          "additionalProperties": false,
           "required": [
-            "contract_version",
-            "backend_id",
-            "operation_id",
             "backend_version",
             "source_revision",
             "event_type",
             "timestamp"
           ],
           "properties": {
-            "contract_version": {
-              "const": "v1"
-            },
-            "backend_id": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9-]{0,31}$"
-            },
-            "operation_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
             "backend_version": {
               "type": "string",
               "minLength": 1
@@ -227,7 +181,8 @@
             }
           }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     }
   }
 }
