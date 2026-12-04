@@ -36,3 +36,17 @@ This inventory covers the seven requested projects. Five code repositories are p
 - Replacing upstream pieroproietti repositories.
 - Bulk-copying package binaries, signed metadata, public/private signing key material or generated artifacts.
 - Declaring the two GUI projects merged before a capability-by-capability parity audit.
+
+
+## Generation repository naming and lineage
+
+The current source repository names remain immutable provenance identifiers in this migration plan. The intended downstream naming transition is separate from the Suite import:
+
+| Current downstream source | Intended downstream name after the separately reviewed rename | Suite backend |
+|---|---|---|
+| Interested-Deving-1896/oa-tools (main) | Interested-Deving-1896/penguins-eggs | next |
+| Interested-Deving-1896/penguins-eggs (all-features) | Interested-Deving-1896/penguins-eggs-legacy | legacy |
+
+At this audit, oa-tools/main is pinned at 665afd89b7d77f2c8033654a0ff2a54ddf9005a0. The legacy all-features branch is pinned at 6dec057e70b5069e60e3d8330824e9040a773a75 and is protected. Its preservation ref preservation/all-features-pre-upstream-2026-11-23 was independently verified at 12f271aafb310522f5c7282993f5535739039e62. Keep both refs intact.
+
+Do not perform either repository rename as part of the source import. Before a rename, audit clone URLs, package metadata, workflow permissions, badges, release links, submodule URLs, FSA registries and mirror-chain references. Do not delete/recreate repositories or rewrite Git history. Do not push to pieroproietti upstream repositories during this migration; upstream publication remains a later, separately reviewed phase after generation and All-features work is complete.
