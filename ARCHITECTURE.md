@@ -6,29 +6,24 @@ Create one canonical monorepo and control plane for the Penguins-Eggs ecosystem.
 
 ## Logical target layout
 
-This is a target architecture, not a claim that source files have already been moved.
+This is a target architecture, not a claim that source files have already been moved. Each imported source first lands in its own history-preserving component root; later internal decomposition is a separate reviewed refactor.
 
 ```text
 Penguins-Eggs-Suite/
-  core/penguins-eggs-integrations/
-  frontend/shared/
-  frontend/daemon/
-  frontend/tui/
-  frontend/desktop/eggs-gui/
-  frontend/desktop/penguins-gui/
-  frontend/web/
-  products/generations/next/
-  products/generations/legacy/
-  products/integrations/
-  distribution/native-repositories/
-  distribution/ubuntu-ppa/
+  core/penguins-eggs-integrations/   # Core/CLI and integrations source root
+  frontend/eggs-gui/                 # Daemon, TUI, desktop and web source root
+  frontend/desktop/penguins-gui/     # Native Go/Fyne desktop source root
+  products/generations/next/         # oa-tools source lineage
+  products/generations/legacy/       # penguins-eggs source lineage
+  distribution/native-repositories/ # Native package feed source/config
+  distribution/ubuntu-ppa/           # Ubuntu PPA feed source/config
   contracts/
   docs/
   tests/
   tools/
 ```
 
-Exact paths will be refined after source-tree, build and dependency audits. The two GUI projects must be assimilated by capability, not by blindly copying one over the other. Preserve the Fyne workflows in penguins-gui while evaluating the broader daemon/TUI/desktop/web architecture in eggs-gui.
+Exact paths will be refined after source-tree, build and dependency audits. The two GUI projects must be assimilated by capability, not by blindly copying one over the other. Preserve the Fyne workflows in penguins-gui while evaluating the broader daemon/TUI/desktop/web architecture in eggs-gui. The initial import roots keep the original project trees intact so their Git histories and internal structure remain traceable.
 
 ## Component boundaries
 
