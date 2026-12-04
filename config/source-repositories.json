@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "destination": {
+    "repository": "Interested-Deving-1896/Penguins-Eggs-Suite",
+    "branch": "main",
+    "working_branch": "feat/penguins-eggs-suite-monorepo-foundation",
+    "initial_commit": "30efff552817a53e0b591648fe3c8abc0394544f307eb952bb3d2d9f6f9037e5"
+  },
+  "sources": [
+    {
+      "id": "core-integrations",
+      "repository": "Interested-Deving-1896/penguins-eggs-integrations",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-integrations",
+      "ref": "master",
+      "commit": "7a3a35757c9c18ddd23465b13735cf55ac8431a2",
+      "role": "core-cli-integrations",
+      "import_mode": "history-preserving-source-import",
+      "license": "MIT",
+      "status": "pinned-audit-required"
+    },
+    {
+      "id": "eggs-gui",
+      "repository": "Interested-Deving-1896/eggs-gui",
+      "url": "https://github.com/Interested-Deving-1896/eggs-gui",
+      "ref": "master",
+      "commit": "9115d7a71be0c0b3ac62c5b80abd3edb10481cfa",
+      "role": "multi-interface-frontend",
+      "import_mode": "history-preserving-source-import",
+      "license": "MIT",
+      "status": "pinned-audit-required"
+    },
+    {
+      "id": "penguins-gui",
+      "repository": "Interested-Deving-1896/penguins-gui",
+      "url": "https://github.com/Interested-Deving-1896/penguins-gui",
+      "ref": "main",
+      "commit": "795f5b18ee5b6db919c79a249e0f164f253e59d9",
+      "role": "native-desktop-frontend",
+      "import_mode": "history-preserving-source-import",
+      "license": "review-required",
+      "status": "pinned-audit-required"
+    },
+    {
+      "id": "oa-tools",
+      "repository": "Interested-Deving-1896/oa-tools",
+      "url": "https://github.com/Interested-Deving-1896/oa-tools",
+      "ref": "main",
+      "commit": "665afd89b7d77f2c8033654a0ff2a54ddf9005a0",
+      "role": "successor-generation-product-lineage",
+      "import_mode": "history-preserving-source-import",
+      "license": "MIT",
+      "status": "pinned-gme-alignment-required"
+    },
+    {
+      "id": "penguins-eggs",
+      "repository": "Interested-Deving-1896/penguins-eggs",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs",
+      "ref": "all-features",
+      "commit": "6dec057e70b5069e60e3d8330824e9040a773a75",
+      "role": "existing-product-generation-and-legacy-lineage",
+      "import_mode": "history-preserving-source-import",
+      "license": "NOASSERTION-review-required",
+      "status": "pinned-gme-alignment-required"
+    },
+    {
+      "id": "native-package-repositories",
+      "repository": "Interested-Deving-1896/penguins-eggs-repo",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-repo",
+      "ref": "main",
+      "commit": "4f570975a06d540a4947ea160fbe3161670dc09f",
+      "role": "native-package-distribution",
+      "import_mode": "external-artifact-feed-integration",
+      "license": "review-required",
+      "status": "pinned-artifact-audit-required"
+    },
+    {
+      "id": "ubuntu-ppa",
+      "repository": "Interested-Deving-1896/penguins-eggs-ppa",
+      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-ppa",
+      "ref": "master",
+      "commit": "1d3e4063d66e7913ee8d42846154c90abaaec9a1",
+      "role": "ubuntu-ppa-distribution",
+      "import_mode": "external-artifact-feed-integration",
+      "license": "review-required",
+      "status": "pinned-artifact-audit-required"
+    }
+  ],
+  "policy": {
+    "preserve_git_history": true,
+    "require_license_review": true,
+    "require_secret_scan": true,
+    "require_submodule_and_lfs_closure": true,
+    "never_bulk_import_distribution_artifacts": true,
+    "never_force_push_sources": true,
+    "never_publish_upstream_without_review": true
+  }
+}
