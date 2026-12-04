@@ -94,12 +94,6 @@
               "type": "string"
             }
           },
-          "observed_public_key_files": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
           "license_review_status": {
             "enum": [
               "pending",
@@ -109,6 +103,44 @@
           },
           "notes": {
             "type": "string"
+          },
+          "key_file_evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "state",
+                "format",
+                "verification_status"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "state": {
+                  "enum": [
+                    "present",
+                    "empty",
+                    "missing"
+                  ]
+                },
+                "format": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "verification_status": {
+                  "enum": [
+                    "fingerprint_unverified",
+                    "verified",
+                    "unusable",
+                    "missing"
+                  ]
+                }
+              }
+            }
           }
         }
       }
