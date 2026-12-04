@@ -2,7 +2,7 @@
 
 ## Product intent
 
-Create one canonical monorepo and control plane for the Penguins-Eggs ecosystem. The Suite coordinates core remastering functionality, integrations, user interfaces, generation transitions and distribution channels without erasing the identity or provenance of contributing projects.
+Create one canonical monorepo and control plane for the Penguins-Eggs ecosystem. The Suite coordinates core remastering functionality, integrations, user interfaces, product generations and distribution channels without erasing the identity or provenance of contributing projects.
 
 ## Logical target layout
 
@@ -13,8 +13,8 @@ Penguins-Eggs-Suite/
   core/penguins-eggs-integrations/   # Core/CLI and integrations source root
   frontend/eggs-gui/                 # Daemon, TUI, desktop and web source root
   frontend/desktop/penguins-gui/     # Native Go/Fyne desktop source root
-  products/generations/next/         # oa-tools source lineage
-  products/generations/legacy/       # penguins-eggs source lineage
+  products/generations/next/         # oa-tools source lineage / next backend
+  products/generations/legacy/       # penguins-eggs All-features / legacy backend
   distribution/native-repositories/ # Native package feed source/config
   distribution/ubuntu-ppa/           # Ubuntu PPA feed source/config
   contracts/
@@ -25,23 +25,34 @@ Penguins-Eggs-Suite/
 
 Exact paths will be refined after source-tree, build and dependency audits. The two GUI projects must be assimilated by capability, not by blindly copying one over the other. Preserve the Fyne workflows in penguins-gui while evaluating the broader daemon/TUI/desktop/web architecture in eggs-gui. The initial import roots keep the original project trees intact so their Git histories and internal structure remain traceable.
 
+## Product generations are first-class backends
+
+Both Penguins-Eggs generations are first-class, independently selectable backends managed by the Suite:
+
+- **Next-generation backend** — the `oa-tools` source lineage, initially staged at `products/generations/next`.
+- **Legacy backend** — the existing `penguins-eggs` All-features lineage, initially staged at `products/generations/legacy`.
+
+The Suite is the host/control plane; neither generation is the host for the other. Each backend retains its own source history, dependency graph, build/test pipeline, compatibility envelope, release versioning and maintenance lifecycle. The Suite must not merge their source trees into one implementation or make one backend a runtime dependency of the other.
+
+A generation registry will give each backend a stable identifier (`next` or `legacy`), source provenance, supported capabilities, compatibility metadata and lifecycle state. Frontends and automation should target a versioned Suite contract and select a backend explicitly. Selection must be visible and deterministic; do not silently fall back to a different generation when a requested backend is unavailable. A Suite-wide default remains unset until a separately reviewed policy establishes one.
+
+The backend contract is proposed in [Generation Backend Contract](docs/GENERATION-BACKEND-CONTRACT.md). Its initial adapter boundary covers discovery, capability reporting, environment validation, operation planning/execution, cancellation, health/version reporting and structured progress/events. Backend-specific behavior remains behind each adapter; shared UI and orchestration must not assume implementation details from either generation.
+
+The legacy backend remains usable and maintained as its own generation, not merely a migration archive. The next backend remains the forward-development lineage. GME coordinates lineage and migration metadata but does not collapse the two backends.
+
 ## Component boundaries
 
 ### Core and CLI
 
-The requested Core/CLI foundation is penguins-eggs-integrations. Audit its command entrypoints, integration/plugin catalog, services, API boundaries, package scripts and tests before separating core runtime from optional integrations.
+The requested Core/CLI foundation is penguins-eggs-integrations. Audit its command entrypoints, integration/plugin catalog, services, API boundaries, package scripts and tests before separating core runtime from optional integrations. The Suite-level backend manager belongs above both product generations and invokes them through the versioned contract.
 
 ### Frontends
 
-All frontends should consume stable, versioned contracts. Business logic belongs in shared core services, not duplicated across GUI clients. Define explicit contracts for CLI invocation, daemon lifecycle, request/response and event streams, authorization, privileged operations, progress, stdout/stderr and cancellation. Preserve both GUI projects' working workflows and tests during assimilation.
-
-### Product generations
-
-Treat oa-tools and penguins-eggs as distinct source lineages until the Generational Migration Engine (GME) records and validates the final mapping. Preserve the existing all-features branch and historical snapshot. Do not rename, delete, rewrite or push to upstream pieroproietti as part of this foundation.
+All frontends should consume stable, versioned contracts. Business logic belongs in shared core services, not duplicated across GUI clients. Define explicit contracts for CLI invocation, daemon lifecycle, request/response and event streams, authorization, privileged operations, progress, stdout/stderr and cancellation. Preserve both GUI projects' working workflows and tests during assimilation. Frontends must expose generation selection and clearly identify the active backend.
 
 ### Distribution
 
-penguins-eggs-repo and penguins-eggs-ppa are distribution surfaces. Their large package/artifact payloads must not be copied wholesale into the source monorepo. Integrate publishing logic, repository metadata contracts, signing/key handling and feed configuration after security review. Keep generated packages and signed metadata in their intended distribution channels.
+penguins-eggs-repo and penguins-eggs-ppa are distribution surfaces. Their large package/artifact payloads must not be copied wholesale into the source monorepo. Integrate publishing logic, repository metadata contracts, signing/key handling and feed configuration after security review. Keep generated packages and signed metadata in their intended distribution channels. Package/release metadata must identify the originating backend generation and version.
 
 ## Source history and licensing
 
