@@ -4,12 +4,13 @@
 
 - [x] Confirm the manually created Suite repository and inspect its initial history.
 - [x] Create an isolated feature branch from the original main.
-- [x] Record the seven requested source repositories and immutable source revisions.
+- [x] Record five code-source candidates and two separately pinned external distribution feeds.
+- [x] Inventory legacy gitlinks and eggs-gui submodule declarations; record unresolved dependency closure.
 - [ ] Align this foundation with FSA monorepo-import manifest/preflight work.
 
 ## Phase 1 — Read-only source audit
 
-Record each source tree, branches/tags, recent history, license/notices, submodules, LFS usage, build/test workflows, generated files, releases, open PRs and downstream mirrors. Audit core/CLI entrypoints and plugin contracts; compare GUI capabilities and protocols; establish GME generation lineage; and classify distribution artifacts and signing boundaries.
+Record each source tree, branches/tags, recent history, license/notices, submodules, LFS usage, build/test workflows, generated files, releases, open PRs and downstream mirrors. Reconcile every declared submodule with its exact gitlink commit. Resolve eggs-gui's root README/package identity discrepancy and the legacy LICENSE/package.json license mismatch. Keep native package and PPA repositories in the external feed registry, not in the source-import manifest. Audit core/CLI entrypoints and plugin contracts; compare GUI capabilities and protocols; establish GME generation lineage; and classify distribution artifacts and signing boundaries.
 
 ## Phase 2 — Monorepo foundation and backend contract
 
@@ -29,7 +30,7 @@ Coordinate with FSA GME and the integrations repository generation registry. Imp
 
 ## Phase 6 — Distribution integration
 
-Integrate feed definitions, package metadata validation and publication tooling. Keep package artifacts, private signing material and generated indexes outside application source. Add reproducible feed verification and signing-key safety checks. Ensure each package/release record identifies its backend generation and source version.
+Integrate the separate external feed registry, package metadata validation and publication tooling. Keep package artifacts, signing material, public trust anchors and generated indexes outside application source; verify key fingerprints and rotation policy before relying on a feed. Add reproducible feed verification and signing-key safety checks. Ensure each package/release record identifies its backend generation and source version.
 
 ## Phase 7 — End-to-end acceptance
 
