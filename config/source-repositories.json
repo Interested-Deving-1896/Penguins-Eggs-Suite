@@ -72,32 +72,6 @@
         "review_status": "pending",
         "review_note": "Root LICENSE states dual licensing under MIT or GNU GPL version 2; confirm exact SPDX interpretation and downstream file-level notices before import."
       }
-    },
-    {
-      "id": "native-package-repositories",
-      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-repo",
-      "ref": "main",
-      "commit_sha": "4f570975a06d540a4947ea160fbe3161670dc09f",
-      "path": "distribution/native-repositories",
-      "license_evidence": {
-        "spdx_expression": "NOASSERTION",
-        "evidence_url": "https://github.com/Interested-Deving-1896/penguins-eggs-repo",
-        "review_status": "pending",
-        "review_note": "No root LICENSE, LICENSE.md, COPYING, or COPYING.md was found at the pinned ref during the initial check; inspect nested notices, package metadata and artifact provenance before any import."
-      }
-    },
-    {
-      "id": "ubuntu-ppa",
-      "url": "https://github.com/Interested-Deving-1896/penguins-eggs-ppa",
-      "ref": "master",
-      "commit_sha": "1d3e4063d66e7913ee8d42846154c90abaaec9a1",
-      "path": "distribution/ubuntu-ppa",
-      "license_evidence": {
-        "spdx_expression": "NOASSERTION",
-        "evidence_url": "https://github.com/Interested-Deving-1896/penguins-eggs-ppa",
-        "review_status": "pending",
-        "review_note": "No root LICENSE, LICENSE.md, COPYING, or COPYING.md was found at the pinned ref during the initial check; inspect nested notices, package metadata and artifact provenance before any import."
-      }
     }
   ]
 }
