@@ -91,6 +91,14 @@ def validate_documents(manifest: dict, generation: dict, feeds: dict) -> list[st
             errors.append(f"distribution feed {feed.get('id')!r} does not have a full immutable SHA")
         if feed.get("license_review_status") not in {"pending", "approved", "blocked"}:
             errors.append(f"distribution feed {feed.get('id')!r} has an invalid license review status")
+        key_evidence = feed.get("key_file_evidence", [])
+        if not key_evidence:
+            errors.append(f"distribution feed {feed.get('id')!r} is missing key-file evidence")
+        for key_file in key_evidence:
+            if key_file.get("state") == "empty" and key_file.get("verification_status") != "unusable":
+                errors.append(f"empty key file {key_file.get('path')!r} must be marked unusable")
+            if key_file.get("state") == "present" and key_file.get("verification_status") not in {"fingerprint_unverified", "verified"}:
+                errors.append(f"present key file {key_file.get('path')!r} has an invalid verification status")
     if set(feed_ids) != {"native-package-repositories", "ubuntu-ppa"}:
         errors.append("distribution feed registry must contain the native package repository and Ubuntu PPA")
     return errors
