@@ -46,5 +46,11 @@ class SuiteRegistryTests(unittest.TestCase):
         manifest["sources"].append({"id": feed["id"], "url": feed["source_url"], "path": "distribution/feed", "commit_sha": feed["source_commit"], "license_evidence": {"review_status": "pending", "spdx_expression": "NOASSERTION", "evidence_url": feed["source_url"]}})
         self.assertTrue(any("must not appear as a code source" in e for e in validate_documents(manifest, self.generation, self.feeds)))
 
+    def test_empty_ppa_key_cannot_be_marked_verified(self):
+        feeds = copy.deepcopy(self.feeds)
+        ppa = next(item for item in feeds["feeds"] if item["id"] == "ubuntu-ppa")
+        ppa["key_file_evidence"][0]["verification_status"] = "verified"
+        self.assertTrue(any("empty key file" in e for e in validate_documents(self.manifest, self.generation, feeds)))
+
 if __name__ == "__main__":
     unittest.main()
