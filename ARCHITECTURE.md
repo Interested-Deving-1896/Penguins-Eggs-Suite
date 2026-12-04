@@ -15,8 +15,7 @@ Penguins-Eggs-Suite/
   frontend/desktop/penguins-gui/     # Native Go/Fyne desktop source root
   products/generations/next/         # oa-tools source lineage / next backend
   products/generations/legacy/       # penguins-eggs All-features / legacy backend
-  distribution/native-repositories/ # Native package feed source/config
-  distribution/ubuntu-ppa/           # Ubuntu PPA feed source/config
+  distribution/feeds/                # External feed definitions and verification tooling only
   contracts/
   docs/
   tests/
