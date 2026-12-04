@@ -1,0 +1,103 @@
+# Generation Backend Contract (proposed v1)
+
+## Purpose
+
+Define the boundary through which Penguins-Eggs-Suite discovers, selects and operates the next-generation and legacy Penguins-Eggs implementations. This is a proposed interface specification, not an assertion that runtime adapters have already been implemented.
+
+The Suite is the host/control plane. Each generation is a peer backend. A backend must not require the other generation to be installed or running.
+
+## Registered backends
+
+| ID | Generation | Source lineage | Initial landing root |
+|---|---|---|---|
+| `next` | Next-generation | `Interested-Deving-1896/oa-tools`, `main` | `products/generations/next` |
+| `legacy` | Legacy | `Interested-Deving-1896/penguins-eggs`, `all-features` | `products/generations/legacy` |
+
+Immutable source commits and license-review evidence remain recorded in `config/source-repositories.json`. The machine-readable Suite registry is `config/generation-backends.json`.
+
+## Contract principles
+
+1. **Explicit identity:** every request names a backend ID; every response and event reports the backend ID and backend version.
+2. **No implicit fallback:** if the selected backend is absent, incompatible or unhealthy, return a typed error. Never transparently run the other generation.
+3. **Independent lifecycle:** each backend owns its dependencies, build/test commands, supported platforms, compatibility matrix and release cadence.
+4. **Stable host boundary:** frontends and Suite orchestration use this contract rather than importing generation internals.
+5. **Capability negotiation:** callers inspect advertised capabilities and versions before offering operations.
+6. **Least privilege:** privileged operations require explicit authorization and auditable execution; adapters do not receive ambient credentials.
+7. **Provenance:** operation results identify backend ID, backend version, source revision and relevant environment profile.
+8. **Reversible evolution:** version the contract and support an explicit compatibility window before removing fields or capabilities.
+
+## Required adapter operations
+
+The initial adapter interface should provide equivalent operations regardless of whether the implementation is an in-process library, CLI subprocess or daemon connection:
+
+| Operation | Expected behavior |
+|---|---|
+| `describe()` | Return backend ID, generation, implementation version, source revision and contract compatibility |
+| `capabilities()` | Return a machine-readable capability list with per-capability constraints |
+| `validate_environment(context)` | Validate host OS, architecture, privileges, dependencies and requested profile without mutating the host |
+| `plan(operation)` | Produce a reviewable execution plan, including side effects and required privileges |
+| `execute(plan, authorization)` | Execute only an approved plan and stream structured progress/results |
+| `cancel(operation_id)` | Request cancellation and report whether cancellation was accepted/completed |
+| `health()` | Report readiness and actionable diagnostics without leaking secrets |
+| `events(operation_id)` | Emit structured lifecycle, progress, warning and error events |
+
+An adapter may expose additional generation-specific capabilities, but they must be namespaced and must not be misrepresented as portable capabilities.
+
+## Common request and result envelope
+
+Every operation request should carry:
+
+- `contract_version`
+- `backend_id`
+- `operation_id` (unique per invocation)
+- `operation` and validated parameters
+- `environment_profile`
+- `authorization_context` (scoped reference, never a raw secret)
+- `dry_run` where supported
+
+Every result/event should carry:
+
+- `contract_version`
+- `backend_id` and backend implementation version
+- `source_revision`
+- `operation_id`
+- `status` and timestamp
+- structured `progress`, `warnings`, `errors` and artifact references as applicable
+
+Use JSON Schema (or an equivalent language-neutral schema) for wire payload validation. The schema must reject unknown backend IDs, unsupported contract versions and malformed authorization references.
+
+## Generation selection
+
+- The caller chooses `next` or `legacy` explicitly.
+- The Suite may remember a user preference, but the resolved backend must be displayed before consequential operations.
+- Automation must pin the backend ID and compatible version; it must not rely on an implicit global default.
+- A future default may be proposed only after both backends have independently passed acceptance tests and the policy is reviewed.
+- Migration between generations is an explicit data/configuration migration, never an automatic backend swap.
+
+## Frontend requirements
+
+CLI, TUI, desktop and web clients should share the same selection semantics. They must display the active backend, expose its capabilities and compatibility warnings, and preserve backend identity in logs and support bundles. A frontend must not infer backend identity from a binary name or directory layout.
+
+## Test and acceptance requirements
+
+For each backend independently:
+
+- adapter contract conformance tests;
+- source-specific unit, integration and build tests;
+- environment validation and unsupported-platform tests;
+- authorization, cancellation and secret-redaction tests;
+- dry-run versus execution behavior tests;
+- structured event and provenance tests.
+
+For the Suite as a whole:
+
+- both backends can be discovered and selected in the same installation;
+- each frontend can address each supported backend through the contract;
+- missing/incompatible backend produces an explicit error and never falls back;
+- concurrent operations are isolated by backend and operation ID;
+- backend-specific releases do not break the other backend;
+- distribution metadata records generation ID, backend version and source revision.
+
+## Implementation status
+
+Proposed architecture only. The adapters, registry loader, schemas, UI selectors and conformance tests are follow-on implementation work. Do not mark the contract as implemented until executable tests demonstrate these behaviors.
