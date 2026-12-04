@@ -2,7 +2,7 @@
 
 **Unified Penguins-Eggs Control Plane and Monorepo**
 
-Penguins-Eggs-Suite is the canonical integration destination for the Penguins-Eggs ecosystem. It brings the command-line and integration foundation, desktop/TUI/web interfaces, product generations, and package-delivery services under one governed repository while preserving their distinct responsibilities and provenance.
+Penguins-Eggs-Suite is the canonical integration destination and control plane for the Penguins-Eggs ecosystem. It brings the command-line and integration foundation, desktop/TUI/web interfaces, two independently selectable product-generation backends, and package-delivery services under one governed repository while preserving their distinct responsibilities and provenance.
 
 ## Project portfolio
 
@@ -11,10 +11,16 @@ Penguins-Eggs-Suite is the canonical integration destination for the Penguins-Eg
 | Core / CLI / integrations | [penguins-eggs-integrations](https://github.com/Interested-Deving-1896/penguins-eggs-integrations) | Integration registry, plugins, shared services and CLI-facing orchestration |
 | Multi-interface frontend | [eggs-gui](https://github.com/Interested-Deving-1896/eggs-gui) | Go daemon, TUI, desktop and web interface foundations |
 | Desktop frontend | [penguins-gui](https://github.com/Interested-Deving-1896/penguins-gui) | Native Go/Fyne desktop workflows |
-| Next-generation product | [oa-tools](https://github.com/Interested-Deving-1896/oa-tools) | Successor-generation remastering/product implementation; final mapping governed by migration plan |
-| Existing product generation | [penguins-eggs](https://github.com/Interested-Deving-1896/penguins-eggs) | Existing product generation and protected historical branches |
+| Next-generation backend | [oa-tools](https://github.com/Interested-Deving-1896/oa-tools) | Forward-development Penguins-Eggs generation, independently built and released |
+| Legacy backend | [penguins-eggs](https://github.com/Interested-Deving-1896/penguins-eggs) | Maintained All-features generation, independently built and released |
 | Native package delivery | [penguins-eggs-repo](https://github.com/Interested-Deving-1896/penguins-eggs-repo) | Native package repositories and distribution channels |
 | Ubuntu PPA delivery | [penguins-eggs-ppa](https://github.com/Interested-Deving-1896/penguins-eggs-ppa) | APT/PPA publishing and package-feed operations |
+
+## Two backends, one Suite
+
+The Suite manages both generations through a shared, versioned backend contract. The next and legacy backends remain independent implementations: neither is nested inside the other, neither silently replaces the other, and each retains its own source history, dependencies, compatibility, tests and release lifecycle. Frontends and automation select a backend explicitly and show which generation is active. No Suite-wide default is assumed until a compatibility-based policy is reviewed.
+
+See [Generation Backend Contract](docs/GENERATION-BACKEND-CONTRACT.md) and [Architecture](ARCHITECTURE.md).
 
 ## Repository status
 
@@ -23,15 +29,17 @@ The initial main branch contains the manually created repository's original Init
 ## Architecture and migration
 
 - [Architecture](ARCHITECTURE.md)
+- [Generation Backend Contract](docs/GENERATION-BACKEND-CONTRACT.md)
 - [Source repository inventory](SOURCE-REPOSITORIES.md)
 - [Migration plan](MIGRATION-PLAN.md)
 - [Pinned source manifest](config/source-repositories.json)
+- [Generation backend registry](config/generation-backends.json)
 
 ## Core principles
 
-1. One governed product/control-plane architecture, with multiple independently testable interfaces.
+1. One governed Suite control plane, with independently testable backends and interfaces.
 2. Preserve source history, attribution, licenses, tags, release provenance and upstream relationships wherever technically and legally possible.
-3. Keep generation ownership explicit; do not collapse legacy and successor implementations prematurely.
+3. Keep next and legacy generation ownership explicit; do not collapse their implementations.
 4. Treat package repositories and PPAs as distribution/artifact services, not ordinary source-code directories.
 5. Import only after license, secret, binary/LFS, submodule, workflow and build-system preflight.
 6. Keep main stable until staged imports and end-to-end validation are reviewed.
