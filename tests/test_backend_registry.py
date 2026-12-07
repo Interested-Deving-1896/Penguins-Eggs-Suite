@@ -32,6 +32,11 @@ REGISTRY = {
 
 
 class BackendRegistryTests(unittest.TestCase):
+    def test_checked_in_registry_resolves_both_generations(self):
+        checked_in = load_registry(ROOT / "config/generation-backends.json")
+        self.assertEqual(resolve_backend(checked_in, "next")["source_repository"], "Interested-Deving-1896/oa-tools")
+        self.assertEqual(resolve_backend(checked_in, "legacy")["source_repository"], "Interested-Deving-1896/penguins-eggs")
+
     def test_explicit_backend_resolution(self):
         self.assertEqual(resolve_backend(REGISTRY, "next")["source_repository"], "org/next")
         self.assertEqual(resolve_backend(REGISTRY, "legacy")["source_repository"], "org/legacy")
