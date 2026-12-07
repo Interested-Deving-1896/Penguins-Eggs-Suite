@@ -34,14 +34,16 @@ def validate_registry(data: Any) -> dict[str, Any]:
     if not isinstance(backends, list) or not backends:
         raise RegistryError("backends must be a non-empty array")
 
-    ids: list[str] = []
+    if any(not isinstance(backend, dict) for backend in backends):
+        raise RegistryError("each backend must be an object")
+    ids = [backend.get("id") for backend in backends]
+    if any(not isinstance(backend_id, str) or not _BACKEND_ID.fullmatch(backend_id) for backend_id in ids):
+        raise RegistryError("backend id is invalid")
+    if len(ids) != len(set(ids)):
+        raise RegistryError("backend IDs must be unique")
+
     for backend in backends:
-        if not isinstance(backend, dict):
-            raise RegistryError("each backend must be an object")
-        backend_id = backend.get("id")
-        if not isinstance(backend_id, str) or not _BACKEND_ID.fullmatch(backend_id):
-            raise RegistryError("backend id is invalid")
-        ids.append(backend_id)
+        backend_id = backend["id"]
         if backend.get("generation") != backend_id:
             raise RegistryError(f"backend {backend_id!r} generation must match its id")
         if not isinstance(backend.get("display_name"), str) or not backend["display_name"].strip():
@@ -59,8 +61,6 @@ def validate_registry(data: Any) -> dict[str, Any]:
         if backend.get("independent_lifecycle") is not True:
             raise RegistryError(f"backend {backend_id!r} must have an independent lifecycle")
 
-    if len(ids) != len(set(ids)):
-        raise RegistryError("backend IDs must be unique")
     default = data.get("default_backend")
     if default is not None and default not in ids:
         raise RegistryError("default_backend must reference a registered backend")
