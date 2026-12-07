@@ -100,4 +100,6 @@ For the Suite as a whole:
 
 ## Implementation status
 
-Proposed architecture only. The adapters, registry loader, schemas, UI selectors and conformance tests are follow-on implementation work. Do not mark the contract as implemented until executable tests demonstrate these behaviors.
+The read-only Python registry loader and explicit backend resolver are now implemented in `scripts/backend_registry.py`. It validates registry versioning, explicit-selection policy, unique backend IDs, immutable source revisions, repository identities, safe mount paths and independent lifecycle declarations. It refuses missing or unknown backend IDs and never chooses a default or silently falls back. Regression tests cover both registered generation records and invalid-selection/configuration cases.
+
+This is a narrow control-plane foundation, not a complete runtime adapter. Backend discovery, capability negotiation, environment validation, operation planning/execution, cancellation, health/events, UI selectors and backend conformance remain follow-on work. No adapter entrypoint is imported or executed by the registry loader.
