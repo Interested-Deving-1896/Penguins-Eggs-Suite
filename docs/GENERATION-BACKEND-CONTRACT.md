@@ -103,3 +103,9 @@ For the Suite as a whole:
 The read-only Python registry loader and explicit backend resolver are now implemented in `scripts/backend_registry.py`. It validates registry versioning, explicit-selection policy, unique backend IDs, immutable source revisions, repository identities, safe mount paths and independent lifecycle declarations. It refuses missing or unknown backend IDs and never chooses a default or silently falls back. Regression tests cover both registered generation records and invalid-selection/configuration cases.
 
 This is a narrow control-plane foundation, not a complete runtime adapter. Backend discovery, capability negotiation, environment validation, operation planning/execution, cancellation, health/events, UI selectors and backend conformance remain follow-on work. No adapter entrypoint is imported or executed by the registry loader.
+
+## Read-only operation planning status
+
+The Suite now has a deterministic proposal builder in `scripts/operation_planner.py`. It requires an explicit registered backend, operation ID and normalized operation name; accepts only JSON-object parameters; binds the proposal to the selected backend's immutable source revision; and computes a stable SHA-256 plan identity from canonical JSON inputs. The generated envelope is always `dry_run: true`, `execution_allowed: false`, `review_required: true`, with capability support marked `unverified` and side effects marked `not-assessed`. It does not import adapters, inspect or mutate the host, execute commands, or infer that an operation is supported. Regression tests cover determinism, backend binding, validation and non-executability.
+
+This is a deterministic request/proposal foundation only. Environment validation, capability evidence, side-effect analysis, authorization, plan approval, adapter invocation, progress/events, cancellation, rollback and execution remain unimplemented and must be added as separately reviewed stages.
