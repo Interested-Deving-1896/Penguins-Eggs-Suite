@@ -170,3 +170,8 @@ Additional exact-revision references for diagnostics:
 - [Legacy status information component](https://github.com/Interested-Deving-1896/penguins-eggs/blob/6dec057e70b5069e60e3d8330824e9040a773a75/src/krill/components/information.tsx)
 - [Legacy distro mapping](https://github.com/Interested-Deving-1896/penguins-eggs/blob/6dec057e70b5069e60e3d8330824e9040a773a75/src/classes/distro.ts)
 - [Legacy distro detection tests](https://github.com/Interested-Deving-1896/penguins-eggs/blob/6dec057e70b5069e60e3d8330824e9040a773a75/test/distro-detection.test.ts)
+
+
+## Follow-up security tracking
+
+The legacy status credential disclosure has been recorded in [Interested-Deving-1896/penguins-eggs#38](https://github.com/Interested-Deving-1896/penguins-eggs/issues/38). The issue requests complete removal of password fields from diagnostic output, an allowlisted non-secret status DTO, regression tests using sentinel secrets, and review of alternate diagnostic/log/support surfaces. Until remediated and tested, `eggs status` is blocked from a shared Suite diagnostics adapter.
