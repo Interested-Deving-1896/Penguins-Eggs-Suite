@@ -104,6 +104,14 @@ The read-only Python registry loader and explicit backend resolver are now imple
 
 This is a narrow control-plane foundation, not a complete runtime adapter. Backend discovery, capability negotiation, environment validation, operation planning/execution, cancellation, health/events, UI selectors and backend conformance remain follow-on work. No adapter entrypoint is imported or executed by the registry loader.
 
+## Read-only capability discovery status
+
+The Suite now includes `config/backend-capabilities.json` and the read-only validator/query layer in `scripts/capability_registry.py`. The catalogue covers both registered generations and pins each inventory to the exact source revision already recorded in the backend registry. It starts with empty, `unverified` inventories: empty means **unknown**, not unsupported.
+
+Capability declarations use the statuses `supported`, `partial`, `unsupported` or `unverified`. Any non-unverified claim must include at least one evidence reference whose source revision exactly matches the backend pin. The loader rejects stale evidence, duplicate capability IDs, unknown backends and mismatched source pins. It only validates declared metadata; it does not inspect a checkout, invoke a CLI, import an adapter or infer support from matching names.
+
+The regression suite covers explicit backend selection, unknown-versus-unsupported semantics, revision binding, evidence requirements, stale evidence and duplicate declarations. This establishes an evidence gate, not a completed capability inventory: both generations still require source-tree and test audits before any capability can be marked supported or unsupported.
+
 ## Read-only operation planning status
 
 The Suite now has a deterministic proposal builder in `scripts/operation_planner.py`. It requires an explicit registered backend, operation ID and normalized operation name; accepts only JSON-object parameters; binds the proposal to the selected backend's immutable source revision; and computes a stable SHA-256 plan identity from canonical JSON inputs. The generated envelope is always `dry_run: true`, `execution_allowed: false`, `review_required: true`, with capability support marked `unverified` and side effects marked `not-assessed`. It does not import adapters, inspect or mutate the host, execute commands, or infer that an operation is supported. Regression tests cover determinism, backend binding, validation and non-executability.
