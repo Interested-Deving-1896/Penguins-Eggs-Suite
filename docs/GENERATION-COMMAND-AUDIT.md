@@ -140,3 +140,22 @@ All links below identify the exact immutable revisions inspected:
 - [Process execution and filesystem helpers](https://github.com/Interested-Deving-1896/penguins-eggs/blob/6dec057e70b5069e60e3d8330824e9040a773a75/src/lib/utils.ts)
 - [Package-manager abstraction](https://github.com/Interested-Deving-1896/penguins-eggs/blob/6dec057e70b5069e60e3d8330824e9040a773a75/src/classes/pacman.ts)
 - [Root test inventory](https://github.com/Interested-Deving-1896/penguins-eggs/tree/6dec057e70b5069e60e3d8330824e9040a773a75/test)
+
+
+### 6. Read-only detection and status need separate contracts
+
+**Next evidence**
+
+- `coa/pkg/cmd/detect.go` invokes `distro.NewDistro()` and prints the host distro, family, ID-like value, codename and release. It does not print the architecture, despite the command description mentioning architecture.
+- `coa/pkg/distro/distro.go` reads `/etc/os-release` directly and maps a limited set of IDs/ID_LIKE values into Debian, Arch, Manjaro and Fedora families; other values fall back to `generic`. Its `Arch` field is not populated by the inspected constructor; `GetISOPrefix()` falls back to Go's `runtime.GOARCH` for naming.
+- `coa/pkg/cmd/version.go` prints the build-injected `AppVersion`.
+
+**Legacy evidence**
+
+- `eggs status` calls `src/krill/components/information.tsx`, which loads settings and reports distro, architecture, UEFI, host/container/chroot, init system, installer availability and CPU information. It also renders configured live-user and root passwords in the status display. This is a sensitive-information disclosure and makes the existing status output unsuitable as a Suite diagnostic surface until the password fields are removed or securely redacted.
+- `src/classes/distro.ts` contains broader distro-specific mapping logic than the inspected next-generation `distro.NewDistro()` implementation.
+- `test/distro-detection.test.ts` includes fixture-based parser and distro-identification assertions for multiple Linux distributions. This is evidence for legacy distro detection tests, not evidence of next-generation detection parity.
+
+**Assessment**
+
+Treat `coa detect`, `eggs status` and version reporting as distinct read-only diagnostic capabilities. Do not map `eggs status` directly to `coa detect`: the status command has a broader host-inspection surface and currently exposes password values. A safe shared diagnostic DTO must use an explicit allowlist and must never include passwords, tokens, private keys or other secret configuration. The next-generation distro family map and architecture reporting also need tests and reconciliation before a parity claim.
