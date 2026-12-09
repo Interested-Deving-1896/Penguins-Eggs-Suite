@@ -50,3 +50,8 @@ Do not mark a capability `supported` or `unsupported` based only on path names, 
 ## Current conclusion
 
 The source trees expose substantial candidate domains in both generations, but the initial pass does not validate behavioral parity. The next step is a focused command-to-implementation-to-test audit, starting with low-risk read-only inspection and metadata operations before image creation, installation, partitioning, bootloader, signing or distribution workflows.
+
+
+## Focused command audit
+
+A first command-to-implementation source audit is now recorded in [GENERATION-COMMAND-AUDIT.md](GENERATION-COMMAND-AUDIT.md). It traces the initial `adapt`, `produce/remaster`, `export`, `config` and `setup/install` candidates at the exact immutable backend pins. It identifies materially different runtimes, shell/mount/filesystem operations, remote export and cleanup effects, and gaps in focused tests. These findings are not runtime-test results and do not establish parity. No capability was promoted: both inventories remain empty and `unverified`.
