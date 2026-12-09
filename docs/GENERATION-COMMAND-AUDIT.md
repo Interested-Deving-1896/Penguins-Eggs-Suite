@@ -159,3 +159,14 @@ All links below identify the exact immutable revisions inspected:
 **Assessment**
 
 Treat `coa detect`, `eggs status` and version reporting as distinct read-only diagnostic capabilities. Do not map `eggs status` directly to `coa detect`: the status command has a broader host-inspection surface and currently exposes password values. A safe shared diagnostic DTO must use an explicit allowlist and must never include passwords, tokens, private keys or other secret configuration. The next-generation distro family map and architecture reporting also need tests and reconciliation before a parity claim.
+
+
+Additional exact-revision references for diagnostics:
+
+- [Next detect command](https://github.com/Interested-Deving-1896/oa-tools/blob/665afd89b7d77f2c8033654a0ff2a54ddf9005a0/coa/pkg/cmd/detect.go)
+- [Next distro detection](https://github.com/Interested-Deving-1896/oa-tools/blob/665afd89b7d77f2c8033654a0ff2a54ddf9005a0/coa/pkg/distro/distro.go)
+- [Next version command](https://github.com/Interested-Deving-1896/oa-tools/blob/665afd89b7d77f2c8033654a0ff2a54ddf9005a0/coa/pkg/cmd/version.go)
+- [Legacy status command](https://github.com/Interested-Deving-1896/penguins-eggs/blob/6dec057e70b5069e60e3d8330824e9040a773a75/src/commands/status.ts)
+- [Legacy status information component](https://github.com/Interested-Deving-1896/penguins-eggs/blob/6dec057e70b5069e60e3d8330824e9040a773a75/src/krill/components/information.tsx)
+- [Legacy distro mapping](https://github.com/Interested-Deving-1896/penguins-eggs/blob/6dec057e70b5069e60e3d8330824e9040a773a75/src/classes/distro.ts)
+- [Legacy distro detection tests](https://github.com/Interested-Deving-1896/penguins-eggs/blob/6dec057e70b5069e60e3d8330824e9040a773a75/test/distro-detection.test.ts)
