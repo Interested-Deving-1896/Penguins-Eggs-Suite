@@ -47,6 +47,16 @@ class LegacySubmoduleProvenanceTests(unittest.TestCase):
             "penguins-pivot",
         }, missing)
 
+    def test_nested_distrobuilder_license_text_is_not_misclassified_as_root_license(self):
+        item = next(
+            dep for dep in self.data["dependencies"]
+            if dep["repository"].endswith("/penguins-distrobuilder")
+        )
+        self.assertFalse(item["root_license_file_present"])
+        self.assertIn("distrobuilder/COPYING (Apache-2.0 text)", item["license_notice_paths"])
+        self.assertIn("menu/LICENSE (MIT; scope appears nested)", item["license_notice_paths"])
+        self.assertEqual("pending", item["license_review"])
+
     def test_noassertion_repositories_remain_pending(self):
         noassertion = [
             item for item in self.data["dependencies"]
