@@ -91,3 +91,10 @@ Important qualifications:
 - No submodule was initialized, copied, rewritten, or imported. No target repository was modified.
 
 The immediate next gate is a file-level license/notice and transitive dependency review for all 15 repositories, with particular attention to the five missing root license files, the two NOASSERTION repositories, and the unresolved nested OTA gitlink configuration. Keep all 15 dependencies blocked from automated source import until those reviews are complete.
+
+
+## Upstream GUI license and unpinned integration follow-up (2026-12-11)
+
+A comparison against the upstream `pieroproietti/penguins-gui` repository confirms that the missing-license condition is not limited to the Interested-Deving fork: the upstream repository also has no root LICENSE/COPYING entry and GitHub reports no detected license metadata. The fork and upstream recursive trees both contain 91 entries and no root license file. This does not prove that no license terms exist elsewhere, but there is no repository-level license evidence suitable for clearing redistribution. Keep `penguins-gui` blocked from source import pending copyright-holder documentation.
+
+The `eggs-gui` tree contains ordinary tracked files under several `integrations/` directories, but no mode-160000 entries at the audited revision. Its 15 `.gitmodules` declarations therefore do not pin the content present in those directories. The files are part of the repository tree as ordinary blobs/trees, not independently pinned submodule commits. Their provenance, origin revisions, licenses and notices must be established from file-level history and metadata; do not assume the .gitmodules URLs describe the actual bytes currently committed in those paths. No directories were deleted, replaced, or initialized.
