@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/Penguins-Eggs-Suite/blob/main/schema/distribution-feeds.schema.json",
+  "title": "Penguins-Eggs-Suite External Distribution Feed Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "purpose",
+    "policy",
+    "feeds"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "import_into_application_source",
+        "bulk_copy_artifacts",
+        "copy_signing_material",
+        "require_signature_and_provenance_verification",
+        "preserve_source_revision"
+      ],
+      "properties": {
+        "import_into_application_source": {
+          "const": false
+        },
+        "bulk_copy_artifacts": {
+          "const": false
+        },
+        "copy_signing_material": {
+          "const": false
+        },
+        "require_signature_and_provenance_verification": {
+          "const": true
+        },
+        "preserve_source_revision": {
+          "const": true
+        }
+      }
+    },
+    "feeds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "source_repository",
+          "source_url",
+          "source_ref",
+          "source_commit",
+          "integration_mode",
+          "license_review_status",
+          "key_file_evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "source_repository": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "integration_mode": {
+            "enum": [
+              "external-package-feed",
+              "external-apt-ppa-feed"
+            ]
+          },
+          "observed_top_level_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "license_review_status": {
+            "enum": [
+              "pending",
+              "approved",
+              "blocked"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          },
+          "key_file_evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "state",
+                "format",
+                "verification_status"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "state": {
+                  "enum": [
+                    "present",
+                    "empty",
+                    "missing"
+                  ]
+                },
+                "format": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "verification_status": {
+                  "enum": [
+                    "fingerprint_unverified",
+                    "verified",
+                    "unusable",
+                    "missing"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

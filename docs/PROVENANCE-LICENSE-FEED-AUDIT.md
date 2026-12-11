@@ -1,0 +1,105 @@
+# Cross-repository provenance, licensing and feed audit
+
+Audit date: 2026-12-10  
+Method: read-only GitHub tree and file inspection at the immutable revisions listed below. No source files, package feeds, keys, repository settings or upstream repositories were changed.
+
+## Revisions inspected
+
+| Repository | Branch/tree revision |
+|---|---|
+| `oa-tools` | `665afd89b7d77f2c8033654a0ff2a54ddf9005a0` |
+| `penguins-eggs` | `6dec057e70b5069e60e3d8330824e9040a773a75` |
+| `penguins-eggs-integrations` | `7a3a35757c9c18ddd23465b13735cf55ac8431a2` |
+| `eggs-gui` | `9115d7a71be0c0b3ac62c5b80abd3edb10481cfa` |
+| `penguins-gui` | `795f5b18ee5b6db919c79a249e0f164f253e59d9` |
+| `penguins-eggs-repo` | `4f570975a06d540a4947ea160fbe3161670dc09f` |
+| `penguins-eggs-ppa` | `1d3e4063d66e7913ee8d42846154c90abaaec9a1` |
+
+These are audit snapshots, not approval to import or release.
+
+## License and package identity findings
+
+1. `oa-tools` has a root MIT license.
+2. The legacy `penguins-eggs` root LICENSE explicitly offers MIT or GPL-2.0, while its root `package.json` declares only `MIT`. This is a material metadata/license-expression discrepancy. Do not rewrite either declaration without the copyright holder's direction and a complete notice/dependency review.
+3. `penguins-eggs-integrations` has a root MIT license and package metadata.
+4. `eggs-gui` does have a root MIT LICENSE. Its root `package.json`, however, names the package `@openos-project/eggs-ai`, describes an AI agent, and points its repository/homepage/bugs metadata at a GitLab eggs-ai project. That conflicts with the repository's `eggs-gui` identity and GUI-oriented repository documentation. Resolve whether this is a misplaced package manifest, a repo naming error, or an intentional co-location before import.
+5. `penguins-gui` has no root `LICENSE` or `COPYING` entry in the inspected complete recursive tree. Do not import or redistribute its source until provenance and licensing are supplied and reviewed.
+
+## Git submodule provenance
+
+### Legacy `penguins-eggs`
+
+The root `.gitmodules` declares 15 submodules. The recursive Git tree at the pinned revision contains 15 corresponding mode-160000 gitlinks, including:
+- `integrations/eggs-ai` → `b51a9d2270783b79fb6febdb1c60ddec6213cf39`
+- `integrations/eggs-gui` → `aa1888d9e5e4be83fbe434757cf5b7c6f6700cfd`
+- `integrations/penguins-eggs-integrations` → `38a91ce6859098a913660388f0b931378029d497`
+- `test/fixtures/os_release` → `8ddecbe7965ec069e439b81e9c9db849e0b579c1`
+
+The other gitlinks and URLs remain part of the source audit. Each must be checked for repository identity, availability, license, recursive submodules, and whether the pinned commit is reachable before history-preserving import. A gitlink proves the recorded object ID, not that the target is currently accessible or legally importable.
+
+### `eggs-gui`
+
+Its root `.gitmodules` declares 15 integrations (including GitLab-hosted and upstream GitHub projects), but the inspected recursive tree contains no mode-160000 gitlink entries. Treat the declarations as unresolved dependency intent, not pinned provenance. Determine whether the submodule directories are absent, uninitialized, or represented by another mechanism before any import.
+
+## Distribution feeds (external artifacts only)
+
+- `penguins-eggs-repo` contains a non-empty armored public key at `KEY.asc` (3171 bytes) and an APT `InRelease` file. Presence is not verification: fingerprint, expiry/revocation status, signature validity, key ownership and package-to-index hashes must be independently checked before trusting the feed.
+- `penguins-eggs-ppa` has a zero-byte `KEY.gpg` at the inspected revision. Its `InRelease` contains a detached clear-signature block, but the feed repository's published key file is empty. The key must not be marked verified or used for client trust on this evidence. The fact that another repository contains an armored key is not proof that it is the correct PPA key.
+- Feed repositories remain outside the monorepo source import manifest. Do not import package payloads, generated indexes or signing material into the source tree.
+
+## Safe next steps
+
+1. Obtain copyright-holder clarification for the legacy dual-license versus MIT package metadata.
+2. Obtain licensing/provenance evidence for `penguins-gui`.
+3. Reconcile the `eggs-gui` repository/package identity and resolve all declared dependencies to actual pinned commits.
+4. Audit every legacy gitlink target and commit, including transitive submodules and notices.
+5. Independently verify feed key fingerprints, validity, signatures and package hashes; repair the PPA key publication only through its separately authorized feed-maintenance process.
+6. Only after those gates, run the pinned FSA preflight and design history-preserving imports plus explicit runtime adapters.
+
+No licenses were changed, keys imported or trusted, packages downloaded or installed, source histories imported, or repository names/refs modified.
+
+
+## Legacy submodule target resolution follow-up (2026-12-11)
+
+The 15 legacy gitlinks were resolved against GitHub repository metadata and exact commit endpoints. This establishes that each target repository and pinned commit object is currently addressable through the GitHub API; it does **not** establish that the commit is reachable from a protected branch, that all historical objects are complete, or that the code is legally cleared for import.
+
+| Legacy path | Target repository ID | Pinned commit | GitHub license metadata | Root LICENSE/COPYING at pinned tree |
+|---|---:|---|---|---|
+| `test/fixtures/os_release` | 1027403878 | `8ddecbe7965ec069e439b81e9c9db849e0b579c1` | Apache-2.0 | LICENSE present |
+| `integrations/eggs-ai` | 1167999281 | `b51a9d2270783b79fb6febdb1c60ddec6213cf39` | MIT | LICENSE present |
+| `integrations/eggs-gui` | 1167034536 | `aa1888d9e5e4be83fbe434757cf5b7c6f6700cfd` | MIT | LICENSE present |
+| `integrations/penguins-distrobuilder` | 1200148898 | `6d297ea0563b9cceeff77bdefc3eb81d960f073c` | GPL-3.0 | no root LICENSE/COPYING found |
+| `integrations/penguins-eggs-audit` | 1193064558 | `eda8e8fb4e00ed902fc5bff26dffa76303185e7b` | MIT | LICENSE present |
+| `integrations/penguins-eggs-integrations` | 1169663441 | `38a91ce6859098a913660388f0b931378029d497` | MIT | LICENSE present |
+| `integrations/penguins-eggs-prefix` | 1252460445 | `ffbefd5e122952fe5df61eede62e7d3c33d56d65` | MIT | LICENSE present |
+| `integrations/penguins-eggs-stage3` | 1251978870 | `7462cc81a066d0797c9110423a83d33904a64aba` | GPL-3.0 | no root LICENSE/COPYING found |
+| `integrations/penguins-immutable-framework` | 1196660640 | `716bd33f7d88d554a2b511e045762d2d1dc662c8` | GPL-3.0 | no root LICENSE/COPYING found |
+| `integrations/penguins-incus-platform` | 1200957214 | `bdffaed456f4d2733f40d2d457949afe3eabedfc` | GPL-3.0 | LICENSE present |
+| `integrations/penguins-kernel-manager` | 1196660618 | `58619c555129a7b170dd51c260623f1f1b745082` | GPL-3.0 | LICENSE present |
+| `integrations/penguins-over-the-air` | 1251945555 | `a83055d5773b3762058714ea9a6979293cf434bf` | GPL-3.0 | no root LICENSE/COPYING found |
+| `integrations/penguins-pivot` | 1252585574 | `7c76689c48d3849d925a0e6a9416838984e3fd3c` | GPL-3.0 | no root LICENSE/COPYING found |
+| `integrations/penguins-powerwash` | 1196660629 | `0d6e638ae480b0aaa506797af4e0a29d4400e8a4` | NOASSERTION | LICENSE present |
+| `integrations/penguins-recovery` | 1166696311 | `4c61520a5fb593e8e5c69adfb789849f51bb7fff` | NOASSERTION | LICENSE present |
+
+All 15 exact commit objects returned successfully from their respective repository commit endpoints. Recursive trees were complete (not truncated) for the inspected pins. Fourteen target trees have no nested gitlinks; `penguins-over-the-air` contains one additional gitlink, `linux-over-the-air` at `456b54eb0778da0cb24e0f13f2c5e37a34338ec6`. That nested repository has ID 1251910257 and GitHub license metadata GPL-3.0; its commit object is addressable. However, the parent `penguins-over-the-air` pin has no `.gitmodules` file at that revision, so the nested gitlink's declared URL/configuration is unresolved. This is a dependency-integrity blocker.
+
+Important qualifications:
+- GitHub's repository `license.spdx_id` is metadata, not a substitute for reviewing the complete license text, copyright notices, file-level headers, third-party notices, or dependency licenses.
+- Five target trees lack a root LICENSE/COPYING file (`penguins-distrobuilder`, `penguins-eggs-stage3`, `penguins-immutable-framework`, `penguins-over-the-air`, and `penguins-pivot`), despite SPDX metadata being present. Treat those as unresolved until authoritative license text/provenance is located.
+- `penguins-powerwash` and `penguins-recovery` have root LICENSE files but GitHub reports NOASSERTION; inspect the actual license texts and notices before determining terms.
+- Commit-object availability is not proof of branch reachability or importability. A comparison against the current default branch did not establish a common ancestor for at least one independently initialized target, so no blanket ancestry claim is made.
+- No submodule was initialized, copied, rewritten, or imported. No target repository was modified.
+
+The immediate next gate is a file-level license/notice and transitive dependency review for all 15 repositories, with particular attention to the five missing root license files, the two NOASSERTION repositories, and the unresolved nested OTA gitlink configuration. Keep all 15 dependencies blocked from automated source import until those reviews are complete.
+
+
+## Upstream GUI license and unpinned integration follow-up (2026-12-11)
+
+A comparison against the upstream `pieroproietti/penguins-gui` repository confirms that the missing-license condition is not limited to the Interested-Deving fork: the upstream repository also has no root LICENSE/COPYING entry and GitHub reports no detected license metadata. The fork and upstream recursive trees both contain 91 entries and no root license file. This does not prove that no license terms exist elsewhere, but there is no repository-level license evidence suitable for clearing redistribution. Keep `penguins-gui` blocked from source import pending copyright-holder documentation.
+
+The `eggs-gui` tree contains ordinary tracked files under several `integrations/` directories, but no mode-160000 entries at the audited revision. Its 15 `.gitmodules` declarations therefore do not pin the content present in those directories. The files are part of the repository tree as ordinary blobs/trees, not independently pinned submodule commits. Their provenance, origin revisions, licenses and notices must be established from file-level history and metadata; do not assume the .gitmodules URLs describe the actual bytes currently committed in those paths. No directories were deleted, replaced, or initialized.
+
+
+### Nested license-file scope follow-up (2026-12-11)
+
+A deeper path-level scan refined the `penguins-distrobuilder` finding: while it has no root LICENSE/COPYING, the pinned tree contains `distrobuilder/COPYING` with Apache License 2.0 text and `menu/LICENSE` with MIT text (copyright notice names Stuart Cardall). GitHub repository metadata reports GPL-3.0. These nested texts may cover different components; their presence does not establish the license of the whole repository or resolve the metadata discrepancy. Preserve both notices and obtain component-level provenance/coverage clarification before import. The other four root-license-missing targets (`penguins-eggs-stage3`, `penguins-immutable-framework`, `penguins-over-the-air`, `penguins-pivot`) have no LICENSE/LICENCE/COPYING/NOTICE/COPYRIGHT files anywhere in their complete inspected recursive trees. The machine-readable provenance manifest now records nested notice paths separately from root-license presence.

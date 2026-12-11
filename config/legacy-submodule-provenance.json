@@ -1,0 +1,233 @@
+{
+  "schema_version": "1.0",
+  "audit_snapshot": {
+    "parent_repository": "Interested-Deving-1896/penguins-eggs",
+    "parent_commit": "6dec057e70b5069e60e3d8330824e9040a773a75",
+    "parent_gitmodules_path": ".gitmodules",
+    "audit_date": "2026-12-11",
+    "method": "GitHub repository metadata, exact commit endpoint, and complete recursive tree inspection",
+    "scope": "metadata snapshot only; not legal clearance or branch-reachability proof"
+  },
+  "import_policy": {
+    "default": "blocked",
+    "require_license_and_notice_review": true,
+    "require_commit_reachability_review": true,
+    "require_transitive_dependency_review": true,
+    "require_explicit_authorization_before_import": true
+  },
+  "dependencies": [
+    {
+      "path": "test/fixtures/os_release",
+      "repository": "Interested-Deving-1896/os_release",
+      "repository_id": 1027403878,
+      "commit": "8ddecbe7965ec069e439b81e9c9db849e0b579c1",
+      "github_spdx_id": "Apache-2.0",
+      "root_license_file_present": true,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": []
+    },
+    {
+      "path": "integrations/eggs-ai",
+      "repository": "Interested-Deving-1896/eggs-ai",
+      "repository_id": 1167999281,
+      "commit": "b51a9d2270783b79fb6febdb1c60ddec6213cf39",
+      "github_spdx_id": "MIT",
+      "root_license_file_present": true,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": []
+    },
+    {
+      "path": "integrations/eggs-gui",
+      "repository": "Interested-Deving-1896/eggs-gui",
+      "repository_id": 1167034536,
+      "commit": "aa1888d9e5e4be83fbe434757cf5b7c6f6700cfd",
+      "github_spdx_id": "MIT",
+      "root_license_file_present": true,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": []
+    },
+    {
+      "path": "integrations/penguins-distrobuilder",
+      "repository": "Interested-Deving-1896/penguins-distrobuilder",
+      "repository_id": 1200148898,
+      "commit": "6d297ea0563b9cceeff77bdefc3eb81d960f073c",
+      "github_spdx_id": "GPL-3.0",
+      "root_license_file_present": false,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": [
+        "distrobuilder/COPYING (Apache-2.0 text)",
+        "menu/LICENSE (MIT; scope appears nested)"
+      ]
+    },
+    {
+      "path": "integrations/penguins-eggs-audit",
+      "repository": "Interested-Deving-1896/penguins-eggs-audit",
+      "repository_id": 1193064558,
+      "commit": "eda8e8fb4e00ed902fc5bff26dffa76303185e7b",
+      "github_spdx_id": "MIT",
+      "root_license_file_present": true,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": []
+    },
+    {
+      "path": "integrations/penguins-eggs-integrations",
+      "repository": "Interested-Deving-1896/penguins-eggs-integrations",
+      "repository_id": 1169663441,
+      "commit": "38a91ce6859098a913660388f0b931378029d497",
+      "github_spdx_id": "MIT",
+      "root_license_file_present": true,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": []
+    },
+    {
+      "path": "integrations/penguins-eggs-prefix",
+      "repository": "Interested-Deving-1896/penguins-eggs-prefix",
+      "repository_id": 1252460445,
+      "commit": "ffbefd5e122952fe5df61eede62e7d3c33d56d65",
+      "github_spdx_id": "MIT",
+      "root_license_file_present": true,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": []
+    },
+    {
+      "path": "integrations/penguins-eggs-stage3",
+      "repository": "Interested-Deving-1896/penguins-eggs-stage3",
+      "repository_id": 1251978870,
+      "commit": "7462cc81a066d0797c9110423a83d33904a64aba",
+      "github_spdx_id": "GPL-3.0",
+      "root_license_file_present": false,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": []
+    },
+    {
+      "path": "integrations/penguins-immutable-framework",
+      "repository": "Interested-Deving-1896/penguins-immutable-framework",
+      "repository_id": 1196660640,
+      "commit": "716bd33f7d88d554a2b511e045762d2d1dc662c8",
+      "github_spdx_id": "GPL-3.0",
+      "root_license_file_present": false,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": []
+    },
+    {
+      "path": "integrations/penguins-incus-platform",
+      "repository": "Interested-Deving-1896/penguins-incus-platform",
+      "repository_id": 1200957214,
+      "commit": "bdffaed456f4d2733f40d2d457949afe3eabedfc",
+      "github_spdx_id": "GPL-3.0",
+      "root_license_file_present": true,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": []
+    },
+    {
+      "path": "integrations/penguins-kernel-manager",
+      "repository": "Interested-Deving-1896/penguins-kernel-manager",
+      "repository_id": 1196660618,
+      "commit": "58619c555129a7b170dd51c260623f1f1b745082",
+      "github_spdx_id": "GPL-3.0",
+      "root_license_file_present": true,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": []
+    },
+    {
+      "path": "integrations/penguins-over-the-air",
+      "repository": "Interested-Deving-1896/penguins-over-the-air",
+      "repository_id": 1251945555,
+      "commit": "a83055d5773b3762058714ea9a6979293cf434bf",
+      "github_spdx_id": "GPL-3.0",
+      "root_license_file_present": false,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": []
+    },
+    {
+      "path": "integrations/penguins-pivot",
+      "repository": "Interested-Deving-1896/penguins-pivot",
+      "repository_id": 1252585574,
+      "commit": "7c76689c48d3849d925a0e6a9416838984e3fd3c",
+      "github_spdx_id": "GPL-3.0",
+      "root_license_file_present": false,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": []
+    },
+    {
+      "path": "integrations/penguins-powerwash",
+      "repository": "Interested-Deving-1896/penguins-powerwash",
+      "repository_id": 1196660629,
+      "commit": "0d6e638ae480b0aaa506797af4e0a29d4400e8a4",
+      "github_spdx_id": "NOASSERTION",
+      "root_license_file_present": true,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": []
+    },
+    {
+      "path": "integrations/penguins-recovery",
+      "repository": "Interested-Deving-1896/penguins-recovery",
+      "repository_id": 1166696311,
+      "commit": "4c61520a5fb593e8e5c69adfb789849f51bb7fff",
+      "github_spdx_id": "NOASSERTION",
+      "root_license_file_present": true,
+      "commit_object_resolved": true,
+      "branch_reachability": "unverified",
+      "license_review": "pending",
+      "import_status": "blocked",
+      "license_notice_paths": []
+    }
+  ],
+  "nested_dependencies": [
+    {
+      "parent_path": "integrations/penguins-over-the-air",
+      "path": "linux-over-the-air",
+      "repository": "Interested-Deving-1896/linux-over-the-air",
+      "repository_id": 1251910257,
+      "commit": "456b54eb0778da0cb24e0f13f2c5e37a34338ec6",
+      "github_spdx_id": "GPL-3.0",
+      "commit_object_resolved": true,
+      "parent_gitmodules_present": false,
+      "declared_url": null,
+      "license_review": "pending",
+      "import_status": "blocked"
+    }
+  ]
+}
