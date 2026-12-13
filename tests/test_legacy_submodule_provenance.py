@@ -24,7 +24,31 @@ class LegacySubmoduleProvenanceTests(unittest.TestCase):
             with self.subTest(path=item["path"]):
                 self.assertRegex(item["commit"], re.compile(r"^[0-9a-f]{40}$"))
                 self.assertTrue(item["commit_object_resolved"])
-                self.assertEqual("unverified", item["branch_reachability"])
+                self.assertIn(item["branch_reachability"], {"reachable_from_current_default_branch", "not_reachable_from_current_default_branch"})
+
+
+    def test_branch_reachability_snapshot_is_explicit_and_fail_closed(self):
+        deps = self.data["dependencies"]
+        reachable = [d for d in deps if d["branch_reachability"] == "reachable_from_current_default_branch"]
+        not_reachable = [d for d in deps if d["branch_reachability"] == "not_reachable_from_current_default_branch"]
+        self.assertEqual(9, len(reachable))
+        self.assertEqual(6, len(not_reachable))
+        unrelated = {d["repository"].split("/", 1)[1] for d in deps if d["default_branch_comparison"] == "unrelated"}
+        self.assertEqual({"eggs-ai", "penguins-over-the-air"}, unrelated)
+        diverged = {d["repository"].split("/", 1)[1] for d in deps if d["default_branch_comparison"] == "diverged"}
+        self.assertEqual({
+            "penguins-immutable-framework",
+            "penguins-kernel-manager",
+            "penguins-powerwash",
+            "penguins-recovery",
+        }, diverged)
+        for item in deps:
+            self.assertTrue(item["default_branch"])
+            self.assertIn(item["default_branch_comparison"], {"identical", "behind", "diverged", "unrelated"})
+            if item["default_branch_comparison"] in {"identical", "behind"}:
+                self.assertEqual("reachable_from_current_default_branch", item["branch_reachability"])
+            else:
+                self.assertEqual("not_reachable_from_current_default_branch", item["branch_reachability"])
 
     def test_every_dependency_remains_blocked_pending_review(self):
         self.assertEqual("blocked", self.data["import_policy"]["default"])
