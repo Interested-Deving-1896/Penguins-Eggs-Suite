@@ -3,8 +3,8 @@
   "audit_snapshot": {
     "parent_repository": "Interested-Deving-1896/penguins-eggs",
     "parent_commit": "6dec057e70b5069e60e3d8330824e9040a773a75",
-    "audit_date": "2026-12-12",
-    "method": "GitHub Contents API root-directory listings and exact pinned LICENSE blob retrieval",
+    "audit_date": "2026-12-13",
+    "method": "GitHub Contents API root-directory listings and exact pinned LICENSE blob retrieval; exact pinned candidate file contents inspected for distrobuilder, incus-platform, kernel-manager and recovery",
     "scope": "root-level LICENSE evidence only; not a complete file-level license, notice, dependency, or legal review"
   },
   "policy": {
@@ -74,19 +74,23 @@
         {
           "path": "distrobuilder/AUTHORS",
           "blob_sha": "f7c0c6a2e33e5433a280ecf9549c096e746b8f8d",
-          "observed_text": "Apache-2.0 scope statement (AUTHORS file; not a license grant by itself)"
+          "observed_text": "Apache-2.0 scope statement (AUTHORS file; not a license grant by itself)",
+          "content_inspection": "Explicitly states Apache-2.0 applies unless a specific file header says otherwise; points authorship to commit history and file headers."
         },
         {
           "path": "distrobuilder/COPYING",
           "blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
-          "observed_text": "Apache-2.0 license text"
+          "observed_text": "Apache-2.0 license text",
+          "content_inspection": "Full Apache License 2.0 text; inspected header and grant/definitions."
         },
         {
           "path": "menu/LICENSE",
           "blob_sha": "ca0304a1ad0594f309a1e1899edcab4ff2f9f663",
-          "observed_text": "MIT license text"
+          "observed_text": "MIT license text",
+          "content_inspection": "MIT grant with explicit copyright notice: Stuart Cardall, 2023; preserve this notice with the menu component."
         }
-      ]
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit"
     },
     {
       "repository": "Interested-Deving-1896/penguins-eggs-audit",
@@ -168,24 +172,29 @@
         {
           "path": "LICENSE",
           "blob_sha": "53d1f3d01864c35841739c55aeba9700657627b7",
-          "observed_text": "GPL-3.0"
+          "observed_text": "GPL-3.0",
+          "content_inspection": "Full GNU GPL version 3 text; repository-root notice."
         },
         {
           "path": "distrobuilder/distrobuilder/AUTHORS",
           "blob_sha": "f7c0c6a2e33e5433a280ecf9549c096e746b8f8d",
-          "observed_text": "Apache-2.0 scope statement (AUTHORS file; not a license grant by itself)"
+          "observed_text": "Apache-2.0 scope statement (AUTHORS file; not a license grant by itself)",
+          "content_inspection": "Embedded distrobuilder scope statement: Apache-2.0 unless a specific file header says otherwise."
         },
         {
           "path": "distrobuilder/distrobuilder/COPYING",
           "blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
-          "observed_text": "Apache-2.0 license text"
+          "observed_text": "Apache-2.0 license text",
+          "content_inspection": "Embedded full Apache License 2.0 text."
         },
         {
           "path": "distrobuilder/menu/LICENSE",
           "blob_sha": "ca0304a1ad0594f309a1e1899edcab4ff2f9f663",
-          "observed_text": "MIT license text"
+          "observed_text": "MIT license text",
+          "content_inspection": "Embedded MIT grant with copyright notice: Stuart Cardall, 2023."
         }
-      ]
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit"
     },
     {
       "repository": "Interested-Deving-1896/penguins-kernel-manager",
@@ -204,9 +213,11 @@
         {
           "path": "pkg/debian/copyright",
           "blob_sha": "f6d8d93334b56ae60c0a273bf3896898e07412ee",
-          "observed_text": "Debian copyright-format notice; Files: * declares GPL-3.0-or-later"
+          "observed_text": "Debian copyright-format notice; Files: * declares GPL-3.0-or-later",
+          "content_inspection": "Debian copyright-format 1.0; upstream-Name lkm, upstream contact/source GitLab OSPF1896/lkm; Files: * declares GPL-3.0-or-later and 2025 lkm contributors."
         }
-      ]
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit"
     },
     {
       "repository": "Interested-Deving-1896/penguins-over-the-air",
@@ -256,54 +267,65 @@
         {
           "path": "LICENSE",
           "blob_sha": "cd9b89370812973ee8db343f24fd011ade905d85",
-          "observed_text": "GPL-3.0"
+          "observed_text": "GPL-3.0",
+          "content_inspection": "Full GNU GPL version 3 text at repository root."
         },
         {
           "path": "builders/debian/LICENSE",
           "blob_sha": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
-          "observed_text": "GPL-3.0 license text"
+          "observed_text": "GPL-3.0 license text",
+          "content_inspection": "GNU GPL version 3 text in Debian builder subtree."
         },
         {
           "path": "builders/rescatux/COPYING",
           "blob_sha": "94a9ed024d3859793618152ea559a168bbcbb5e2",
-          "observed_text": "GPL-3.0 license text"
+          "observed_text": "GPL-3.0 license text",
+          "content_inspection": "GNU GPL version 3 text in Rescatux subtree."
         },
         {
           "path": "builders/uki/LICENSE",
           "blob_sha": "4153cd377537ff81e00f8a6453dc278600f4ef2b",
-          "observed_text": "EUPL-1.2 license text"
+          "observed_text": "EUPL-1.2 license text",
+          "content_inspection": "Full European Union Public Licence v1.2 text; separate license family."
         },
         {
           "path": "gui/base/LICENSES/CC0-1.0.txt",
           "blob_sha": "0e259d42c996742e9e3cba14c677129b2c1b6311",
-          "observed_text": "CC0-1.0 license text"
+          "observed_text": "CC0-1.0 license text",
+          "content_inspection": "Creative Commons CC0 1.0 Universal legal code."
         },
         {
           "path": "gui/base/LICENSES/GPL-2.0-or-later.txt",
           "blob_sha": "3b6070fcd0c53e0e40d54f61cbe4e0e95b23a431",
-          "observed_text": "GPL-2.0-or-later license text"
+          "observed_text": "GPL-2.0-or-later license text",
+          "content_inspection": "GNU GPL version 2 text with later-version option."
         },
         {
           "path": "gui/base/LICENSES/LGPL-2.0-or-later.txt",
           "blob_sha": "ec9eedc542140aa47722bd613f727cede093772d",
-          "observed_text": "LGPL-2.0-or-later license text"
+          "observed_text": "LGPL-2.0-or-later license text",
+          "content_inspection": "GNU Library/Lesser GPL version 2 text with later-version option."
         },
         {
           "path": "gui/base/LICENSES/MIT.txt",
           "blob_sha": "f0fd20ab686a820762785ae45a295795f0be1f3f",
-          "observed_text": "MIT template with unresolved year and copyright-holder placeholders"
+          "observed_text": "MIT template with unresolved year and copyright-holder placeholders",
+          "content_inspection": "MIT template contains unresolved <year> and <copyright holders> placeholders; not a completed attribution notice."
         },
         {
           "path": "recovery-manager/LICENSE",
           "blob_sha": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
-          "observed_text": "GPL-3.0 license text"
+          "observed_text": "GPL-3.0 license text",
+          "content_inspection": "GNU GPL version 3 text."
         },
         {
           "path": "tools/rescapp/COPYING",
           "blob_sha": "94a9ed024d3859793618152ea559a168bbcbb5e2",
-          "observed_text": "GPL-3.0 license text"
+          "observed_text": "GPL-3.0 license text",
+          "content_inspection": "GNU GPL version 3 text."
         }
-      ]
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit"
     }
   ]
 }
