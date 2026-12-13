@@ -39,3 +39,25 @@ Build and test each backend independently; exercise backend discovery/selection,
 ## Safety gates
 
 No destructive source changes, force pushes, source deletion, release replacement, upstream pieroproietti writes or live package publication are authorized by this migration foundation. Keep imports reviewable and reversible; record blockers explicitly rather than marking incomplete work complete.
+
+
+## Current implementation status (2026-12-12)
+
+| Workstream | State | Evidence / remaining gate |
+|---|---|---|
+| Destination and isolated branch | Complete | Original `main` commit remains unchanged; work stays on the feature branch |
+| FSA immutable identity alignment | Implemented and CI-checked | `docs/FSA-IDENTITY-ALIGNMENT.md`; pinned FSA registry; Suite CI #47 |
+| Source and submodule inventory | Snapshot recorded | 15 legacy gitlinks resolved; six pins are diverged/unrelated to current default branches; see `config/legacy-submodule-provenance.json` |
+| License and dependency closure | Blocked / partial | Root and nested license evidence recorded; copyright, file-level notices, third-party dependency closure and eggs-gui package identity still require review |
+| Feed cryptographic verification | Partial | Native feed InRelease has a good GPG signature against its published key, but owner/fingerprint trust and revocation status are unverified; PPA key is empty and its Packages index is zero bytes |
+| Backend contract and registry | Implemented as proposal | Explicit next/legacy backends, no default, pinned source revisions |
+| Adapter boundary | Metadata-only baseline implemented | Discovery, capability retrieval and dry-run planning only; execution/cancel/events unavailable; no generation runtime adapters |
+| History-preserving source imports | Not started | Wait for provenance/license/dependency clearance and FSA preflight |
+| GUI assimilation | Not started | eggs-gui package identity and unpinned integration content; penguins-gui licensing unresolved |
+| Runtime end-to-end acceptance | Not started | No actual backend execution, CLI/frontend integration, host tests, rollback or release validation |
+
+The latest Suite workflow [run #47](https://github.com/Interested-Deving-1896/Penguins-Eggs-Suite/actions/runs/49044855085) passed the complete checked-in Python regression suite, Suite registry validation and FSA identity alignment. These checks validate the control-plane metadata and safety boundaries; they do not constitute backend runtime or migration end-to-end acceptance.
+
+### Safe implementation boundary
+
+The Suite currently has no generation-specific runtime adapter. The metadata-only adapter intentionally refuses execution, and the existing command audit identifies shell execution, mounts, filesystem writes, package installation and remote deletion in generation commands. Do not bypass that boundary to make a demo appear end-to-end. The next safe engineering step is to finish the provenance/rights gates and then implement one reviewed, low-risk operation at a time with exact revision-bound tests and explicit authorization semantics.
