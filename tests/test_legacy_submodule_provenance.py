@@ -153,5 +153,44 @@ class LegacySubmoduleProvenanceTests(unittest.TestCase):
             self.assertEqual([], by_name[name]["license_notice_candidates"])
 
 
+    def test_nested_license_text_inspections_are_recorded_without_clearing_import(self):
+        by_name = {
+            item["repository"].split("/", 1)[1]: item
+            for item in self.license_evidence["repositories"]
+        }
+        for name in {"penguins-distrobuilder", "penguins-incus-platform",
+                     "penguins-kernel-manager", "penguins-recovery"}:
+            self.assertEqual(
+                "text_inspected_at_exact_pinned_commit",
+                by_name[name]["content_inspection_status"],
+            )
+        distrobuilder = {
+            item["path"]: item
+            for item in by_name["penguins-distrobuilder"]["license_notice_candidates"]
+        }
+        self.assertIn("Apache License 2.0", distrobuilder["distrobuilder/COPYING"]["content_inspection"])
+        self.assertIn("Stuart Cardall, 2023", distrobuilder["menu/LICENSE"]["content_inspection"])
+        incus = {
+            item["path"]: item
+            for item in by_name["penguins-incus-platform"]["license_notice_candidates"]
+        }
+        self.assertIn("GNU GPL version 3", incus["LICENSE"]["content_inspection"])
+        kernel = {
+            item["path"]: item
+            for item in by_name["penguins-kernel-manager"]["license_notice_candidates"]
+        }
+        self.assertIn("lkm contributors", kernel["pkg/debian/copyright"]["content_inspection"])
+        recovery = {
+            item["path"]: item
+            for item in by_name["penguins-recovery"]["license_notice_candidates"]
+        }
+        self.assertIn("European Union Public Licence v1.2", recovery["builders/uki/LICENSE"]["content_inspection"])
+        self.assertIn("CC0 1.0", recovery["gui/base/LICENSES/CC0-1.0.txt"]["content_inspection"])
+        self.assertIn("unresolved", recovery["gui/base/LICENSES/MIT.txt"]["content_inspection"])
+        for dependency in self.data["dependencies"]:
+            self.assertEqual("pending", dependency["license_review"])
+            self.assertEqual("blocked", dependency["import_status"])
+
+
 if __name__ == "__main__":
     unittest.main()
