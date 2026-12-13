@@ -177,3 +177,14 @@ Four pinned trees have neither a root license nor any recursively discovered lic
 
 The regression suite now verifies all 15 tree snapshots are untruncated, every candidate path has a 40-character Git blob SHA, and the expected nested-path inventories remain pinned. No import status has been relaxed: all dependencies remain blocked pending file-level review, notices, transitive dependency analysis and explicit authorization.
 
+### Nested component-license text inspection (2026-12-12)
+
+Inspected the contents of the nested license/notice blobs identified in the recursive inventory, rather than relying on filenames alone:
+
+- `penguins-distrobuilder`: `distrobuilder/COPYING` is Apache-2.0 text; `distrobuilder/AUTHORS` states that code is Apache-2.0 unless a file header says otherwise; `menu/LICENSE` is MIT text with a separate copyright attribution. This is a mixed-scope tree, not a single root license.
+- `penguins-incus-platform`: its own root LICENSE is GPL-3.0 text, while its embedded distrobuilder/menu paths carry the same Apache-2.0 and MIT notices. The component boundary and file headers need to be preserved.
+- `penguins-kernel-manager`: `pkg/debian/copyright` identifies upstream as `lkm`, points to the GitLab lkm project, and declares `Files: *` under GPL-3.0-or-later. This is useful packaging provenance, but does not independently establish all contributor rights or dependency coverage.
+- `penguins-recovery`: nested texts include GPL-3.0, EUPL-1.2, CC0-1.0, GPL-2.0-or-later, LGPL-2.0-or-later and an MIT template whose year/copyright-holder placeholders are unresolved. The repository is therefore demonstrably multi-license at component level; the root GPL-3.0 text must not be applied indiscriminately to every nested component.
+
+The machine-readable evidence now records an observed-text classification alongside each nested path and blob SHA. These labels describe the inspected notice text only; they are not legal conclusions, do not identify every source file's applicable license, and do not clear import. All 15 gitlink targets remain blocked pending file-level scope mapping, copyright/notice review and dependency closure.
+
