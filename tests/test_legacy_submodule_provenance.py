@@ -137,6 +137,7 @@ class LegacySubmoduleProvenanceTests(unittest.TestCase):
                 self.assertEqual(len(paths), len(set(paths)))
                 for entry in candidates:
                     self.assertRegex(entry["blob_sha"], re.compile(r"^[0-9a-f]{40}$"))
+                    self.assertTrue(entry["observed_text"])
         by_name = {item["repository"].split("/", 1)[1]: item for item in records}
         self.assertEqual(
             {"distrobuilder/AUTHORS", "distrobuilder/COPYING", "menu/LICENSE"},
