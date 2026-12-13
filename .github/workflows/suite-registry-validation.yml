@@ -15,13 +15,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+  PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           mkdir -p "$RUNNER_TEMP/suite-source" "$RUNNER_TEMP/fsa-identity"
           curl --fail --silent --show-error --location \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/${REPOSITORY}/tarball/refs/pull/${PR_NUMBER}/head" \
+            "https://api.github.com/repos/${REPOSITORY}/tarball/${PR_HEAD_SHA}" \
             --output "$RUNNER_TEMP/suite-source.tar.gz"
           tar -xzf "$RUNNER_TEMP/suite-source.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/suite-source"
       - name: Download pinned FSA identity registry
