@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "purpose": "External distribution feed integrations; these repositories are not application source-tree import targets.",
+  "policy": {
+    "import_into_application_source": false,
+    "bulk_copy_artifacts": false,
+    "copy_signing_material": false,
+    "require_signature_and_provenance_verification": true,
+    "preserve_source_revision": true
+  },
+  "feeds": [
+    {
+      "id": "native-package-repositories",
+      "source_repository": "Interested-Deving-1896/penguins-eggs-repo",
+      "source_url": "https://github.com/Interested-Deving-1896/penguins-eggs-repo",
+      "source_ref": "main",
+      "source_commit": "4f570975a06d540a4947ea160fbe3161670dc09f",
+      "integration_mode": "external-package-feed",
+      "observed_top_level_paths": [
+        "alpine",
+        "arch",
+        "deb",
+        "manjaro",
+        "rpm",
+        "4me2export",
+        "4me2ppa"
+      ],
+      "license_review_status": "pending",
+      "notes": "Integrate repository endpoints, package metadata and verification/publishing tooling only. Do not copy package payloads or signing material into the Suite.",
+      "key_file_evidence": [
+        {
+          "path": "KEY.asc",
+          "state": "present",
+          "format": "armored PGP public-key block",
+          "verification_status": "fingerprint_unverified"
+        }
+      ]
+    },
+    {
+      "id": "ubuntu-ppa",
+      "source_repository": "Interested-Deving-1896/penguins-eggs-ppa",
+      "source_url": "https://github.com/Interested-Deving-1896/penguins-eggs-ppa",
+      "source_ref": "master",
+      "source_commit": "1d3e4063d66e7913ee8d42846154c90abaaec9a1",
+      "integration_mode": "external-apt-ppa-feed",
+      "observed_top_level_paths": [
+        "dists",
+        "docker",
+        "Packages",
+        "Packages.gz",
+        "InRelease",
+        "Release",
+        "Release.gpg"
+      ],
+      "license_review_status": "pending",
+      "notes": "Integrate APT feed metadata and publisher/verification tooling only. Keep generated indexes, signed release metadata, package payloads and signing operations in the distribution system.",
+      "key_file_evidence": [
+        {
+          "path": "KEY.gpg",
+          "state": "empty",
+          "format": "zero-byte file",
+          "verification_status": "unusable"
+        }
+      ]
+    }
+  ]
+}
