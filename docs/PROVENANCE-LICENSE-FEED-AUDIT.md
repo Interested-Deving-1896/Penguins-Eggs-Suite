@@ -162,3 +162,18 @@ For `penguins-gui`, GitHub commit-history queries scoped to root paths `LICENSE`
 
 No package metadata, README, LICENSE, submodule, or source file was modified. Both frontend candidates remain blocked from source assimilation pending identity/provenance and license/notice review.
 
+### Recursive license/notice path inventory for legacy gitlink trees (2026-12-12)
+
+Extended the immutable evidence manifest with complete recursive-tree path inventories for filenames matching license, copying, notice, copyright, or authorship conventions. All 15 GitHub recursive tree responses reported `truncated: false`; each listed path is pinned to its Git blob SHA and the corresponding legacy gitlink commit. This is a path inventory, not a claim that every file's license has been interpreted or that every transitive dependency is covered.
+
+The recursive scan found important nested evidence beyond the root files:
+
+- `penguins-distrobuilder` has no root license, but its pinned tree contains `distrobuilder/COPYING`, `distrobuilder/AUTHORS`, and `menu/LICENSE`. These have distinct component scopes and must not be treated as one project-wide license.
+- `penguins-incus-platform` has a root GPL-3.0 license and also contains the same nested distrobuilder/menu license candidates. Its embedded components therefore need separate scope and notice review.
+- `penguins-kernel-manager` includes `pkg/debian/copyright` in addition to its root GPL-3.0 license.
+- `penguins-recovery` has a root GPL-3.0 license plus nine additional nested license/copying files, including CC0-1.0, GPL-2.0-or-later, LGPL-2.0-or-later and MIT text files. These are component-level notices, not evidence that the entire repository is uniformly GPL-3.0.
+
+Four pinned trees have neither a root license nor any recursively discovered license/notice candidate: `penguins-eggs-stage3`, `penguins-immutable-framework`, `penguins-over-the-air`, and `penguins-pivot`. The fifth root-missing repository, `penguins-distrobuilder`, has only the nested candidates listed above. The nested OTA dependency remains separately blocked because its parent pinned revision has no `.gitmodules` configuration.
+
+The regression suite now verifies all 15 tree snapshots are untruncated, every candidate path has a 40-character Git blob SHA, and the expected nested-path inventories remain pinned. No import status has been relaxed: all dependencies remain blocked pending file-level review, notices, transitive dependency analysis and explicit authorization.
+
