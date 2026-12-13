@@ -136,3 +136,17 @@ The PPA's pinned `KEY.gpg` remains zero bytes. Its `InRelease` contains a signat
 The feed metadata also shows the PPA's `Packages` index is empty (zero bytes) at the pinned revision. The compressed index is present but was not downloaded or independently decompressed/hash-checked here. This is a feed-content availability issue separate from signature verification.
 
 No repository key, APT source, trust store, package index, or feed configuration was changed. The temporary GnuPG home was isolated and not installed into the host trust store.
+
+### Immutable root-license evidence for all 15 legacy gitlinks (2026-12-12)
+
+Added `config/legacy-submodule-root-license-evidence.json`, which records each legacy gitlink's repository ID, exact pinned commit, root-level `LICENSE` path (when present), Git blob SHA, and observed license-text family. The snapshot was collected from root-directory listings and exact pinned-commit LICENSE blobs.
+
+- Ten of the 15 pinned dependency trees contain a root `LICENSE`: one Apache-2.0, five MIT, and four GPL-3.0 text files.
+- Five have no root `LICENSE` at the exact pinned commit: `penguins-distrobuilder`, `penguins-eggs-stage3`, `penguins-immutable-framework`, `penguins-over-the-air`, and `penguins-pivot`.
+- The two `NOASSERTION` repositories with root license files (`penguins-powerwash` and `penguins-recovery`) have GPL-3.0 text; the blob SHAs are pinned in the evidence manifest.
+- The manifest links each evidence record back to the corresponding repository ID and exact gitlink SHA in `config/legacy-submodule-provenance.json`.
+
+This is a stronger, reproducible file-presence/content-identity record, not a complete legal review. A root license file does not establish that every file, vendored component, generated asset, contributor contribution, or transitive dependency is covered. The five missing-root cases may have nested license files, but their scope must be mapped before import. All 15 dependencies remain `license_review: pending` and `import_status: blocked`; no license text was added or changed.
+
+The same regression suite now checks all 15 immutable evidence records, their repository-ID and commit alignment, blob-SHA shape, missing-root classifications, and the fail-closed import status.
+
