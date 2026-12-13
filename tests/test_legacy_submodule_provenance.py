@@ -153,6 +153,29 @@ class LegacySubmoduleProvenanceTests(unittest.TestCase):
             self.assertEqual([], by_name[name]["license_notice_candidates"])
 
 
+    def test_root_license_text_inspections_and_embedded_component_gaps_are_recorded(self):
+        by_name = {
+            item["repository"].split("/", 1)[1]: item
+            for item in self.license_evidence["repositories"]
+        }
+        for name in {"eggs-ai", "os_release", "penguins-eggs-audit",
+                     "penguins-eggs-integrations", "penguins-eggs-prefix"}:
+            self.assertEqual(
+                "text_inspected_at_exact_pinned_commit",
+                by_name[name]["content_inspection_status"],
+            )
+            self.assertTrue(by_name[name]["license_notice_candidates"][0]["blob_sha"])
+        self.assertIn("Eggs-AI Contributors", by_name["eggs-ai"]["content_inspection"])
+        self.assertIn("myclaw", by_name["eggs-ai"]["content_inspection"])
+        self.assertIn("unresolved", by_name["eggs-ai"]["content_inspection"])
+        self.assertIn("Apache License 2.0", by_name["os_release"]["content_inspection"])
+        self.assertIn("penguins-eggs-integrations", by_name["penguins-eggs-audit"]["content_inspection"])
+        self.assertIn("author", by_name["penguins-eggs-audit"]["content_inspection"])
+        self.assertIn("Interested-Deving-1896", by_name["penguins-eggs-prefix"]["content_inspection"])
+        for dependency in self.data["dependencies"]:
+            self.assertEqual("pending", dependency["license_review"])
+            self.assertEqual("blocked", dependency["import_status"])
+
     def test_nested_license_text_inspections_are_recorded_without_clearing_import(self):
         by_name = {
             item["repository"].split("/", 1)[1]: item
