@@ -200,3 +200,18 @@ The candidate files listed above were fetched by exact repository and pinned com
 - **`penguins-recovery`:** the inspected files contain root and component GNU GPL version 3 text, EUPL v1.2 for the UKI subtree, CC0 1.0, GPL-2.0-or-later, LGPL-2.0-or-later, and an MIT template whose year and copyright-holder placeholders remain unresolved. Treat this as a multi-license tree; do not flatten every component under the root GPL notice. The unresolved MIT template is not a completed attribution record.
 
 This inspection improves text identification and notice preservation, but does not map each source file to its applicable license, establish contributor authority, or complete transitive dependency closure. The four trees with no license/notice candidate remain unresolved, as do all other source-file/header and third-party dependency checks. All 15 dependencies remain `license_review: pending` and `import_status: blocked`. No license files, source files, feed metadata, trust anchors or upstream repositories were changed.
+
+
+### Exact root license and embedded package inspection (2026-12-13)
+
+Inspected five additional root license blobs at their exact legacy gitlink commits and cross-checked the associated package metadata and complete recursive filename inventory:
+
+- **`eggs-ai`:** the root MIT grant names Eggs-AI Contributors (2026), consistent with the root package's declared MIT license and author. However, the same tree contains `myclaw/package.json` for the separately named `@sworddut/myclaw` component. It points to the independent `sworddut/myclaw` repository, omits a license field, and has no corresponding nested license/notice candidate in the pinned recursive inventory. The root MIT notice is not evidence that it covers this vendored component; keep this component blocked pending rights-holder/license evidence.
+- **`os_release`:** the root file contains the full Apache License 2.0 text. No separate NOTICE/AUTHORS/COPYING candidate appeared in the untruncated recursive inventory. Applicable file headers, attribution notices and third-party dependency notices still need mapping.
+- **`penguins-eggs-audit`:** the root MIT notice names `penguins-eggs-integrations` (2025), while package metadata names the package and author `penguins-eggs-audit`. This may be intentional, but the copyright-holder/package-author distinction needs rights-holder confirmation.
+- **`penguins-eggs-integrations`:** the root MIT notice names `penguins-eggs-integrations` (2025), consistent with its package name and author.
+- **`penguins-eggs-prefix`:** the root MIT notice names `Interested-Deving-1896` (2025).
+
+The machine-readable manifest records these text observations at the exact pinned commits. A matching package `license` field is metadata, not a substitute for the actual license text or contributor-rights evidence. The recursive inventory found no additional license/notice filename candidates in these five trees, but it does not prove that file headers or transitive dependency notices are absent. In particular, the embedded `myclaw` component in `eggs-ai` remains an explicit provenance gap.
+
+Regression coverage now checks the new exact-commit observations and ensures that every dependency remains `license_review: pending` and `import_status: blocked`. No source, license, package metadata, upstream repository, feed or trust configuration was changed.
