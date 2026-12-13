@@ -188,3 +188,15 @@ Inspected the contents of the nested license/notice blobs identified in the recu
 
 The machine-readable evidence now records an observed-text classification alongside each nested path and blob SHA. These labels describe the inspected notice text only; they are not legal conclusions, do not identify every source file's applicable license, and do not clear import. All 15 gitlink targets remain blocked pending file-level scope mapping, copyright/notice review and dependency closure.
 
+
+
+### Exact pinned nested license text inspection (2026-12-13)
+
+The candidate files listed above were fetched by exact repository and pinned commit, and their contents—not just filenames—were inspected. The machine-readable evidence now records a concise content-inspection note for each reviewed candidate, alongside its immutable blob SHA.
+
+- **`penguins-distrobuilder`:** `distrobuilder/AUTHORS` states Apache-2.0 applies unless a specific file header says otherwise; `distrobuilder/COPYING` contains the Apache License 2.0 text; and `menu/LICENSE` contains an MIT grant with a distinct 2023 Stuart Cardall copyright notice. The latter notice must remain with the menu component.
+- **`penguins-incus-platform`:** its root file contains GNU GPL version 3 text. Its embedded distrobuilder and menu paths carry the same Apache-2.0 and MIT evidence above. The root notice must not erase the embedded component boundaries or their notices.
+- **`penguins-kernel-manager`:** `pkg/debian/copyright` uses Debian copyright-format 1.0, identifies upstream as `lkm`, points to `https://gitlab.com/OSPF1896/lkm`, and declares `Files: *` under GPL-3.0-or-later for 2025 lkm contributors. This is packaging-level provenance evidence, not independent proof of every contributor's rights or all dependency coverage.
+- **`penguins-recovery`:** the inspected files contain root and component GNU GPL version 3 text, EUPL v1.2 for the UKI subtree, CC0 1.0, GPL-2.0-or-later, LGPL-2.0-or-later, and an MIT template whose year and copyright-holder placeholders remain unresolved. Treat this as a multi-license tree; do not flatten every component under the root GPL notice. The unresolved MIT template is not a completed attribution record.
+
+This inspection improves text identification and notice preservation, but does not map each source file to its applicable license, establish contributor authority, or complete transitive dependency closure. The four trees with no license/notice candidate remain unresolved, as do all other source-file/header and third-party dependency checks. All 15 dependencies remain `license_review: pending` and `import_status: blocked`. No license files, source files, feed metadata, trust anchors or upstream repositories were changed.
