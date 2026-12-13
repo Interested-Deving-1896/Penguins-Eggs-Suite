@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from typing import Any, Protocol
 
-from backend_registry import resolve_backend
-from capability_registry import get_backend_capabilities
+from backend_registry import RegistryError, resolve_backend
+from capability_registry import CapabilityError, get_backend_capabilities
 from operation_planner import create_operation_plan
 
 
@@ -52,9 +52,12 @@ class MetadataOnlyBackendAdapter:
         backend_id: str,
     ) -> None:
         self._registry = registry
-        self._backend = resolve_backend(registry, backend_id)
         self._capability_catalog = capability_catalog
-        self._capabilities = get_backend_capabilities(capability_catalog, backend_id)
+        try:
+            self._backend = resolve_backend(registry, backend_id)
+            self._capabilities = get_backend_capabilities(capability_catalog, backend_id)
+        except (RegistryError, CapabilityError) as exc:
+            raise AdapterError(str(exc)) from exc
         if self._capabilities["source_repository"] != self._backend["source_repository"]:
             raise AdapterError("capability catalogue source repository does not match backend registry")
         if self._capabilities["source_revision"] != self._backend["source_commit"]:
