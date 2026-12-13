@@ -122,3 +122,17 @@ This is a deterministic request/proposal foundation only. Environment validation
 ## Source-level command audit status
 
 The first focused source audit is documented in [GENERATION-COMMAND-AUDIT.md](GENERATION-COMMAND-AUDIT.md). It traces representative next/legacy command paths and records their runtime boundaries, privileges, filesystem/mount effects, remote export/cleanup effects and test-evidence gaps. The audit confirms that command-name overlap is not sufficient to claim parity. It also identifies the next-generation C shell/mount engine as a high-impact execution boundary requiring strict plan validation and explicit authorization. This is source inspection only; no runtime tests were run and no operations were executed. Accordingly, `backend-capabilities.json` remains empty and unverified for both generations.
+
+
+## Implemented metadata-only adapter boundary (2026-12-12)
+
+`scripts/backend_adapter_contract.py` now provides a small reference adapter surface for explicit backend discovery, pinned identity description, capability retrieval, environment-validation status, and deterministic dry-run planning. It is deliberately metadata-only:
+
+- It does not import, spawn, or connect to `oa-tools` or `penguins-eggs`.
+- Environment validation reports `unverified`; it performs no host inspection and no writes.
+- Plans remain `dry_run: true` and `execution_allowed: false`.
+- `execute()` always raises `ExecutionUnavailable`, even when an authorization payload is supplied.
+- `cancel()` and `events()` remain unavailable until runtime adapters exist.
+- Health reports `not-connected`, not ready.
+
+This is a safe host-side boundary and conformance baseline, **not** a generation runtime adapter and not evidence of functional parity. Both backend capability inventories remain empty/unverified. Generation-specific adapters still require independent source tracing, reviewed process/API boundaries, scoped authorization, host-side conformance tests, rollback design and explicit acceptance.
