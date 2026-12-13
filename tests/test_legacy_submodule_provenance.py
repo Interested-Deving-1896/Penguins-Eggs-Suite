@@ -126,5 +126,31 @@ class LegacySubmoduleProvenanceTests(unittest.TestCase):
                 self.assertEqual("blocked", dependency["import_status"])
 
 
+    def test_recursive_license_notice_inventory_is_complete_and_pinned(self):
+        records = self.license_evidence["repositories"]
+        self.assertEqual(15, len(records))
+        for item in records:
+            with self.subTest(repository=item["repository"]):
+                self.assertFalse(item["recursive_tree_truncated"])
+                candidates = item["license_notice_candidates"]
+                paths = [entry["path"] for entry in candidates]
+                self.assertEqual(len(paths), len(set(paths)))
+                for entry in candidates:
+                    self.assertRegex(entry["blob_sha"], re.compile(r"^[0-9a-f]{40}$"))
+        by_name = {item["repository"].split("/", 1)[1]: item for item in records}
+        self.assertEqual(
+            {"distrobuilder/AUTHORS", "distrobuilder/COPYING", "menu/LICENSE"},
+            {entry["path"] for entry in by_name["penguins-distrobuilder"]["license_notice_candidates"]},
+        )
+        self.assertEqual(
+            {"LICENSE", "pkg/debian/copyright"},
+            {entry["path"] for entry in by_name["penguins-kernel-manager"]["license_notice_candidates"]},
+        )
+        self.assertEqual(10, len(by_name["penguins-recovery"]["license_notice_candidates"]))
+        for name in {"penguins-eggs-stage3", "penguins-immutable-framework",
+                     "penguins-over-the-air", "penguins-pivot"}:
+            self.assertEqual([], by_name[name]["license_notice_candidates"])
+
+
 if __name__ == "__main__":
     unittest.main()
