@@ -121,3 +121,18 @@ The two `NOASSERTION` repositories' actual root license texts were also inspecte
 The legacy `penguins-eggs/LICENSE` text explicitly grants a choice of MIT or GPL-2.0. Its package metadata declares MIT, which is one of the offered choices rather than an obviously incompatible license; the metadata is nevertheless narrower than the repository-level dual-license offer and should be made intentional/documented by the maintainer, not automatically rewritten.
 
 No commits were fetched into working trees, no branches were changed, and no imports were performed.
+
+
+## Distribution-feed cryptographic verification follow-up (2026-12-12)
+
+The armored `penguins-eggs-repo/KEY.asc` was imported into an isolated temporary GnuPG home and its pinned `deb/dists/stable/InRelease` was checked locally. GnuPG reports a **good cryptographic signature** from primary-key fingerprint:
+
+`F677 3EA7 D2F3 09BA 3E5D E08A 45B1 0F27 1525 403F`
+
+The primary key is RSA-4096, created 2021-10-20, with no expiration timestamp encoded in the inspected key. The signed InRelease metadata is dated 2025-10-31. GnuPG also reports that the signature is **not certified/trusted** in the isolated trust database. No independent owner/fingerprint channel, revocation check, current keyserver status, package download or package-index-to-payload verification was performed. Therefore the signature is cryptographically valid against the published key, but the key's real-world trust and current revocation status remain unverified. Do not treat this as a trusted system-wide apt key.
+
+The PPA's pinned `KEY.gpg` remains zero bytes. Its `InRelease` contains a signature whose issuer key ID corresponds to the same primary key ID shown above, suggesting both feeds may be signed by that key; however, the PPA's own published key file is unusable and the PPA signature was not independently verified in this audit. Do not enable PPA trust or silently substitute the other repository's key without maintainer confirmation and a documented trust-anchor policy.
+
+The feed metadata also shows the PPA's `Packages` index is empty (zero bytes) at the pinned revision. The compressed index is present but was not downloaded or independently decompressed/hash-checked here. This is a feed-content availability issue separate from signature verification.
+
+No repository key, APT source, trust store, package index, or feed configuration was changed. The temporary GnuPG home was isolated and not installed into the host trust store.
