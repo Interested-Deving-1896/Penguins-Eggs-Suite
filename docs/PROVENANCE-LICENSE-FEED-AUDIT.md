@@ -150,3 +150,15 @@ This is a stronger, reproducible file-presence/content-identity record, not a co
 
 The same regression suite now checks all 15 immutable evidence records, their repository-ID and commit alignment, blob-SHA shape, missing-root classifications, and the fail-closed import status.
 
+### Temporal identity check for eggs-gui and license-history check for penguins-gui (2026-12-12)
+
+A commit-specific check refines the earlier `eggs-gui` identity warning:
+
+- At the exact legacy gitlink pin `aa1888d9e5e4be83fbe434757cf5b7c6f6700cfd`, the root README describes a unified Penguins-Eggs GUI, and the root MIT LICENSE names Piero Proietti. A root `package.json` is absent at that pinned commit (the Contents API returned 404 for that path).
+- On the repository's current default branch, a root `package.json` exists and identifies `@openos-project/eggs-ai`, with repository/homepage/bugs metadata pointing to the GitLab `eggs-ai` project. The current README still describes the GUI. Its license section attributes MIT to Interested-Deving-1896, while the inspected root LICENSE text names Piero Proietti.
+- Therefore the package identity seen on the current default branch must not be projected backwards onto the older legacy gitlink. The pinned historical snapshot appears to be a GUI source snapshot; the current branch has a package-identity/metadata conflict that needs maintainer reconciliation. The 15 `.gitmodules` URLs remain declarations only: no corresponding gitlink pins were found in the inspected `eggs-gui` tree.
+
+For `penguins-gui`, GitHub commit-history queries scoped to root paths `LICENSE` and `COPYING` returned no matching commits, in addition to the missing root license and absent GitHub license metadata in the inspected fork/upstream trees. This makes a simple deleted-root-license explanation less likely, but it is not a license grant. Do not add a license file or import the application without authoritative copyright-holder evidence.
+
+No package metadata, README, LICENSE, submodule, or source file was modified. Both frontend candidates remain blocked from source assimilation pending identity/provenance and license/notice review.
+
