@@ -28,7 +28,9 @@
           "blob_sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
           "observed_text": "Apache-2.0"
         }
-      ]
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit",
+      "content_inspection": "Root LICENSE contains the full Apache License 2.0 text, including redistribution conditions requiring retention of applicable notices and provision of the license. No separate NOTICE, AUTHORS, COPYING or other license candidate was found in the complete untruncated recursive path inventory; file headers and dependency notices still require review."
     },
     {
       "repository": "Interested-Deving-1896/eggs-ai",
@@ -44,7 +46,9 @@
           "blob_sha": "4066f5744d4d7a988ea0bc81f52571d5d20f8a4d",
           "observed_text": "MIT"
         }
-      ]
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit",
+      "content_inspection": "Root LICENSE is an MIT grant naming Eggs-AI Contributors (2026). Root package.json declares MIT and author Eggs-AI Contributors and points repository/homepage/bugs to the GitLab eggs-ai project. The same pinned tree contains myclaw/package.json for @sworddut/myclaw, with no matching nested LICENSE/COPYING/NOTICE/AUTHORS path in the recursive inventory; its package manifest points to the separate github.com/sworddut/myclaw project and omits a license field. Treat myclaw as a distinct vendored component with unresolved license/notice provenance; the root MIT notice is not evidence that it covers myclaw."
     },
     {
       "repository": "Interested-Deving-1896/eggs-gui",
@@ -106,7 +110,9 @@
           "blob_sha": "d6bcfc1ac1b7bf157c3d3fbea012fa45531570de",
           "observed_text": "MIT"
         }
-      ]
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit",
+      "content_inspection": "Root LICENSE contains an MIT grant with copyright notice 'penguins-eggs-integrations' (2025). package.json declares MIT but uses package name penguins-eggs-audit and author penguins-eggs-audit, so the notice-holder/package-author distinction should be confirmed with the rights holder. The complete recursive path inventory found no additional license/notice candidate; this does not cover third-party dependencies or file-level headers."
     },
     {
       "repository": "Interested-Deving-1896/penguins-eggs-integrations",
@@ -122,7 +128,9 @@
           "blob_sha": "d6bcfc1ac1b7bf157c3d3fbea012fa45531570de",
           "observed_text": "MIT"
         }
-      ]
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit",
+      "content_inspection": "Root LICENSE contains an MIT grant with copyright notice 'penguins-eggs-integrations' (2025), consistent with package.json author and package name. The complete recursive path inventory found no additional license/notice candidate; third-party dependency and file-header review remains required."
     },
     {
       "repository": "Interested-Deving-1896/penguins-eggs-prefix",
@@ -138,7 +146,9 @@
           "blob_sha": "4dc48cea3854f2e0ae4a6f1223def7d1863dd4ea",
           "observed_text": "MIT"
         }
-      ]
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit",
+      "content_inspection": "Root LICENSE contains an MIT grant with copyright notice 'Interested-Deving-1896' (2025). The complete recursive path inventory found no additional license/notice candidate; file-level headers, contributor authority and third-party dependency notices remain unreviewed."
     },
     {
       "repository": "Interested-Deving-1896/penguins-eggs-stage3",
