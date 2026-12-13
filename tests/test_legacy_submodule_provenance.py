@@ -6,12 +6,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "config" / "legacy-submodule-provenance.json"
+LICENSE_EVIDENCE = ROOT / "config" / "legacy-submodule-root-license-evidence.json"
 
 
 class LegacySubmoduleProvenanceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        cls.license_evidence = json.loads(LICENSE_EVIDENCE.read_text(encoding="utf-8"))
 
     def test_snapshot_has_exactly_fifteen_legacy_gitlinks(self):
         deps = self.data["dependencies"]
@@ -96,6 +98,32 @@ class LegacySubmoduleProvenanceTests(unittest.TestCase):
         self.assertFalse(nested[0]["parent_gitmodules_present"])
         self.assertIsNone(nested[0]["declared_url"])
         self.assertEqual("blocked", nested[0]["import_status"])
+
+
+    def test_root_license_evidence_is_pinned_to_each_gitlink_commit(self):
+        evidence = self.license_evidence
+        records = evidence["repositories"]
+        self.assertEqual(15, len(records))
+        self.assertEqual(15, len({item["repository_id"] for item in records}))
+        self.assertEqual("blocked", evidence["policy"]["import_status"])
+        self.assertTrue(evidence["policy"]["root_license_presence_is_not_legal_clearance"])
+        dependency_by_id = {item["repository_id"]: item for item in self.data["dependencies"]}
+        for item in records:
+            with self.subTest(repository=item["repository"]):
+                dependency = dependency_by_id[item["repository_id"]]
+                self.assertEqual(dependency["repository"], item["repository"])
+                self.assertEqual(dependency["commit"], item["pinned_commit"])
+                if item["root_license_path"] is None:
+                    self.assertIsNone(item["root_license_blob_sha"])
+                    self.assertEqual("not_found_at_root", item["observed_text"])
+                    self.assertFalse(dependency["root_license_file_present"])
+                else:
+                    self.assertEqual("LICENSE", item["root_license_path"])
+                    self.assertRegex(item["root_license_blob_sha"], re.compile(r"^[0-9a-f]{40}$"))
+                    self.assertIn(item["observed_text"], {"Apache-2.0", "MIT", "GPL-3.0"})
+                    self.assertTrue(dependency["root_license_file_present"])
+                self.assertEqual("pending", dependency["license_review"])
+                self.assertEqual("blocked", dependency["import_status"])
 
 
 if __name__ == "__main__":
