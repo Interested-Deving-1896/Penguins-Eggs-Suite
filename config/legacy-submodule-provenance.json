@@ -6,7 +6,9 @@
     "parent_gitmodules_path": ".gitmodules",
     "audit_date": "2026-12-11",
     "method": "GitHub repository metadata, exact commit endpoint, and complete recursive tree inspection",
-    "scope": "metadata snapshot only; not legal clearance or branch-reachability proof"
+    "scope": "metadata snapshot only; not legal clearance or branch-reachability proof",
+    "branch_reachability_check_date": "2026-12-12",
+    "branch_reachability_method": "GitHub compare API: current default branch versus exact gitlink commit; behind/identical means pin is an ancestor of current default branch; diverged/unrelated means pin is not reachable from current default branch"
   },
   "import_policy": {
     "default": "blocked",
@@ -24,10 +26,15 @@
       "github_spdx_id": "Apache-2.0",
       "root_license_file_present": true,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
-      "license_notice_paths": []
+      "license_notice_paths": [],
+      "default_branch": "main",
+      "default_branch_comparison": "identical",
+      "ahead_by": 0,
+      "behind_by": 0,
+      "merge_base": "8ddecbe7965ec069e439b81e9c9db849e0b579c1"
     },
     {
       "path": "integrations/eggs-ai",
@@ -37,10 +44,15 @@
       "github_spdx_id": "MIT",
       "root_license_file_present": true,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "not_reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
-      "license_notice_paths": []
+      "license_notice_paths": [],
+      "default_branch": "main",
+      "default_branch_comparison": "unrelated",
+      "ahead_by": null,
+      "behind_by": null,
+      "merge_base": null
     },
     {
       "path": "integrations/eggs-gui",
@@ -50,10 +62,15 @@
       "github_spdx_id": "MIT",
       "root_license_file_present": true,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
-      "license_notice_paths": []
+      "license_notice_paths": [],
+      "default_branch": "master",
+      "default_branch_comparison": "behind",
+      "ahead_by": 0,
+      "behind_by": 723,
+      "merge_base": "aa1888d9e5e4be83fbe434757cf5b7c6f6700cfd"
     },
     {
       "path": "integrations/penguins-distrobuilder",
@@ -63,13 +80,18 @@
       "github_spdx_id": "GPL-3.0",
       "root_license_file_present": false,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
       "license_notice_paths": [
         "distrobuilder/COPYING (Apache-2.0 text)",
         "menu/LICENSE (MIT; scope appears nested)"
-      ]
+      ],
+      "default_branch": "main",
+      "default_branch_comparison": "behind",
+      "ahead_by": 0,
+      "behind_by": 116,
+      "merge_base": "6d297ea0563b9cceeff77bdefc3eb81d960f073c"
     },
     {
       "path": "integrations/penguins-eggs-audit",
@@ -79,10 +101,15 @@
       "github_spdx_id": "MIT",
       "root_license_file_present": true,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
-      "license_notice_paths": []
+      "license_notice_paths": [],
+      "default_branch": "master",
+      "default_branch_comparison": "behind",
+      "ahead_by": 0,
+      "behind_by": 206,
+      "merge_base": "eda8e8fb4e00ed902fc5bff26dffa76303185e7b"
     },
     {
       "path": "integrations/penguins-eggs-integrations",
@@ -92,10 +119,15 @@
       "github_spdx_id": "MIT",
       "root_license_file_present": true,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
-      "license_notice_paths": []
+      "license_notice_paths": [],
+      "default_branch": "master",
+      "default_branch_comparison": "behind",
+      "ahead_by": 0,
+      "behind_by": 146,
+      "merge_base": "38a91ce6859098a913660388f0b931378029d497"
     },
     {
       "path": "integrations/penguins-eggs-prefix",
@@ -105,10 +137,15 @@
       "github_spdx_id": "MIT",
       "root_license_file_present": true,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
-      "license_notice_paths": []
+      "license_notice_paths": [],
+      "default_branch": "main",
+      "default_branch_comparison": "behind",
+      "ahead_by": 0,
+      "behind_by": 122,
+      "merge_base": "ffbefd5e122952fe5df61eede62e7d3c33d56d65"
     },
     {
       "path": "integrations/penguins-eggs-stage3",
@@ -118,10 +155,15 @@
       "github_spdx_id": "GPL-3.0",
       "root_license_file_present": false,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
-      "license_notice_paths": []
+      "license_notice_paths": [],
+      "default_branch": "main",
+      "default_branch_comparison": "behind",
+      "ahead_by": 0,
+      "behind_by": 119,
+      "merge_base": "7462cc81a066d0797c9110423a83d33904a64aba"
     },
     {
       "path": "integrations/penguins-immutable-framework",
@@ -131,10 +173,15 @@
       "github_spdx_id": "GPL-3.0",
       "root_license_file_present": false,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "not_reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
-      "license_notice_paths": []
+      "license_notice_paths": [],
+      "default_branch": "main",
+      "default_branch_comparison": "diverged",
+      "ahead_by": 4,
+      "behind_by": 155,
+      "merge_base": "0be36316f8a759de70a75ef7907516f083a861ee"
     },
     {
       "path": "integrations/penguins-incus-platform",
@@ -144,10 +191,15 @@
       "github_spdx_id": "GPL-3.0",
       "root_license_file_present": true,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
-      "license_notice_paths": []
+      "license_notice_paths": [],
+      "default_branch": "main",
+      "default_branch_comparison": "behind",
+      "ahead_by": 0,
+      "behind_by": 155,
+      "merge_base": "bdffaed456f4d2733f40d2d457949afe3eabedfc"
     },
     {
       "path": "integrations/penguins-kernel-manager",
@@ -157,10 +209,15 @@
       "github_spdx_id": "GPL-3.0",
       "root_license_file_present": true,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "not_reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
-      "license_notice_paths": []
+      "license_notice_paths": [],
+      "default_branch": "main",
+      "default_branch_comparison": "diverged",
+      "ahead_by": 134,
+      "behind_by": 160,
+      "merge_base": "c516c9d90d7cc620af64e3234f0dd530ee3e2fea"
     },
     {
       "path": "integrations/penguins-over-the-air",
@@ -170,10 +227,15 @@
       "github_spdx_id": "GPL-3.0",
       "root_license_file_present": false,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "not_reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
-      "license_notice_paths": []
+      "license_notice_paths": [],
+      "default_branch": "main",
+      "default_branch_comparison": "unrelated",
+      "ahead_by": null,
+      "behind_by": null,
+      "merge_base": null
     },
     {
       "path": "integrations/penguins-pivot",
@@ -183,10 +245,15 @@
       "github_spdx_id": "GPL-3.0",
       "root_license_file_present": false,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
-      "license_notice_paths": []
+      "license_notice_paths": [],
+      "default_branch": "main",
+      "default_branch_comparison": "behind",
+      "ahead_by": 0,
+      "behind_by": 143,
+      "merge_base": "7c76689c48d3849d925a0e6a9416838984e3fd3c"
     },
     {
       "path": "integrations/penguins-powerwash",
@@ -196,10 +263,15 @@
       "github_spdx_id": "NOASSERTION",
       "root_license_file_present": true,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "not_reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
-      "license_notice_paths": []
+      "license_notice_paths": [],
+      "default_branch": "main",
+      "default_branch_comparison": "diverged",
+      "ahead_by": 130,
+      "behind_by": 143,
+      "merge_base": "ca1094f311659e9b5e9b00276612a524f6ceec86"
     },
     {
       "path": "integrations/penguins-recovery",
@@ -209,10 +281,15 @@
       "github_spdx_id": "NOASSERTION",
       "root_license_file_present": true,
       "commit_object_resolved": true,
-      "branch_reachability": "unverified",
+      "branch_reachability": "not_reachable_from_current_default_branch",
       "license_review": "pending",
       "import_status": "blocked",
-      "license_notice_paths": []
+      "license_notice_paths": [],
+      "default_branch": "main",
+      "default_branch_comparison": "diverged",
+      "ahead_by": 139,
+      "behind_by": 218,
+      "merge_base": "ae32649edc489c5a1f12d7b3024e17629d04dbb5"
     }
   ],
   "nested_dependencies": [
@@ -227,7 +304,13 @@
       "parent_gitmodules_present": false,
       "declared_url": null,
       "license_review": "pending",
-      "import_status": "blocked"
+      "import_status": "blocked",
+      "default_branch": "main",
+      "default_branch_comparison": "behind",
+      "ahead_by": 0,
+      "behind_by": 257,
+      "merge_base": "456b54eb0778da0cb24e0f13f2c5e37a34338ec6",
+      "branch_reachability": "reachable_from_current_default_branch"
     }
   ]
 }
