@@ -103,3 +103,21 @@ The `eggs-gui` tree contains ordinary tracked files under several `integrations/
 ### Nested license-file scope follow-up (2026-12-11)
 
 A deeper path-level scan refined the `penguins-distrobuilder` finding: while it has no root LICENSE/COPYING, the pinned tree contains `distrobuilder/COPYING` with Apache License 2.0 text and `menu/LICENSE` with MIT text (copyright notice names Stuart Cardall). GitHub repository metadata reports GPL-3.0. These nested texts may cover different components; their presence does not establish the license of the whole repository or resolve the metadata discrepancy. Preserve both notices and obtain component-level provenance/coverage clarification before import. The other four root-license-missing targets (`penguins-eggs-stage3`, `penguins-immutable-framework`, `penguins-over-the-air`, `penguins-pivot`) have no LICENSE/LICENCE/COPYING/NOTICE/COPYRIGHT files anywhere in their complete inspected recursive trees. The machine-readable provenance manifest now records nested notice paths separately from root-license presence.
+
+
+## Current default-branch reachability and license-text verification (2026-12-12)
+
+The 15 parent gitlink commits were compared with each target repository's current default branch using GitHub's commit-comparison API. Results are a point-in-time snapshot; branch tips can move.
+
+- **9/15 pins are reachable from their current default branch** (one identical, eight behind).
+- **4/15 pins are on diverged histories**: `penguins-immutable-framework` (default branch 4 commits ahead and 155 behind the pin), `penguins-kernel-manager` (134 ahead, 160 behind), `penguins-powerwash` (130 ahead, 143 behind), and `penguins-recovery` (139 ahead, 218 behind). The pin is not an ancestor of the current default branch in these cases.
+- **2/15 pins have no common ancestor with the current default branch**: `eggs-ai` and `penguins-over-the-air`. Their exact commit objects are retrievable, but their relationship to the current default branch is unproven and cannot be treated as a normal fast-forward import.
+- The nested `linux-over-the-air` gitlink commit is reachable from its current `main` branch (257 commits ahead of the pin), but its parent still lacks `.gitmodules` at the pinned OTA revision, so the origin URL is unresolved.
+
+The full per-repository comparison status, default branch, ahead/behind counts and merge-base (where available) are recorded in `config/legacy-submodule-provenance.json`. This is stronger than commit-object availability alone, but does not prove historical provenance, authorship, complete object closure or legal clearance.
+
+The two `NOASSERTION` repositories' actual root license texts were also inspected: both `penguins-powerwash/LICENSE` and `penguins-recovery/LICENSE` contain GNU GPL version 3 text. This resolves the *license-text identification* for those root files, but does not resolve GitHub's missing SPDX detection or establish that every file/dependency is covered by GPL-3.0. Keep the overall review pending until notices, file headers, dependencies and rights-holder provenance are checked.
+
+The legacy `penguins-eggs/LICENSE` text explicitly grants a choice of MIT or GPL-2.0. Its package metadata declares MIT, which is one of the offered choices rather than an obviously incompatible license; the metadata is nevertheless narrower than the repository-level dual-license offer and should be made intentional/documented by the maintainer, not automatically rewritten.
+
+No commits were fetched into working trees, no branches were changed, and no imports were performed.
