@@ -51,7 +51,7 @@ class FakeAdapter:
             "environment_profile": environment_profile,
             "plan_id": "sha256:deterministic-test",
             "dry_run": True,
-            "execution_allowed": not self.executable,
+            "execution_allowed": self.executable,
         }
 
 
