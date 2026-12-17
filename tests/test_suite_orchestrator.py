@@ -1,0 +1,160 @@
+import sys
+import unittest
+from copy import deepcopy
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from backend_registry import load_registry
+from backend_adapter_contract import ExecutionUnavailable
+from suite_orchestrator import (
+    BackendIdentityMismatch,
+    BackendUnavailable,
+    OrchestrationError,
+    PlanContractViolation,
+    SuiteOrchestrator,
+)
+
+
+class FakeAdapter:
+    """Deterministic in-memory adapter; never touches a real backend."""
+
+    def __init__(self, backend, *, fail_plan=False, executable=False, wrong_identity=False):
+        self.backend = deepcopy(backend)
+        self.fail_plan = fail_plan
+        self.executable = executable
+        self.wrong_identity = wrong_identity
+        self.calls = 0
+
+    def describe(self):
+        result = {
+            "backend_id": self.backend["id"],
+            "source_repository": self.backend["source_repository"],
+            "source_revision": self.backend["source_commit"],
+        }
+        if self.wrong_identity:
+            result["source_revision"] = "0" * 40
+        return result
+
+    def plan(self, *, operation_id, operation, parameters=None, environment_profile=None):
+        self.calls += 1
+        if self.fail_plan:
+            raise RuntimeError("fake planning failure")
+        return {
+            "backend_id": self.backend["id"],
+            "source_repository": self.backend["source_repository"],
+            "source_revision": self.backend["source_commit"],
+            "operation_id": operation_id,
+            "operation": operation,
+            "parameters": deepcopy(parameters or {}),
+            "environment_profile": environment_profile,
+            "plan_id": "sha256:deterministic-test",
+            "dry_run": True,
+            "execution_allowed": self.executable,
+        }
+
+
+class SuiteOrchestratorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.registry = load_registry(ROOT / "config" / "generation-backends.json")
+        cls.backends = {item["id"]: item for item in cls.registry["backends"]}
+
+    def orchestrator(self, factories):
+        return SuiteOrchestrator(self.registry, factories)
+
+    def test_explicit_selection_routes_only_to_requested_generation(self):
+        calls = []
+        next_adapter = FakeAdapter(self.backends["next"])
+        legacy_adapter = FakeAdapter(self.backends["legacy"])
+        orchestrator = self.orchestrator({
+            "next": lambda: (calls.append("next") or next_adapter),
+            "legacy": lambda: (calls.append("legacy") or legacy_adapter),
+        })
+        result = orchestrator.plan(
+            backend_id="legacy", operation_id="test-1", operation="build"
+        )
+        self.assertEqual(["legacy"], calls)
+        self.assertEqual("legacy", result["backend_id"])
+        self.assertFalse(result["fallback_used"])
+        self.assertEqual(0, next_adapter.calls)
+        self.assertEqual(1, legacy_adapter.calls)
+
+    def test_missing_selected_backend_fails_without_cross_generation_fallback(self):
+        legacy_adapter = FakeAdapter(self.backends["legacy"])
+        orchestrator = self.orchestrator({"legacy": lambda: legacy_adapter})
+        with self.assertRaises(BackendUnavailable):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-2", operation="build"
+            )
+        self.assertEqual(0, legacy_adapter.calls)
+
+    def test_unknown_backend_fails_closed(self):
+        orchestrator = self.orchestrator({})
+        with self.assertRaises(OrchestrationError):
+            orchestrator.describe("not-registered")
+
+    def test_adapter_revision_must_match_registry_pin(self):
+        adapter = FakeAdapter(self.backends["next"], wrong_identity=True)
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        with self.assertRaises(BackendIdentityMismatch):
+            orchestrator.describe("next")
+        self.assertEqual(0, adapter.calls)
+
+    def test_plan_is_bound_to_selected_backend_and_dry_run(self):
+        adapter = FakeAdapter(self.backends["next"])
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        result = orchestrator.plan(
+            backend_id="next", operation_id="test-3", operation="adapt",
+            parameters={"mode": "inspect"},
+        )
+        self.assertEqual(self.backends["next"]["source_commit"], result["source_revision"])
+        self.assertTrue(result["plan"]["dry_run"])
+        self.assertFalse(result["plan"]["execution_allowed"])
+        self.assertFalse(result["fallback_used"])
+
+    def test_plan_is_deterministic_for_identical_inputs(self):
+        adapter = FakeAdapter(self.backends["legacy"])
+        orchestrator = self.orchestrator({"legacy": lambda: adapter})
+        args = dict(backend_id="legacy", operation_id="stable-1", operation="inspect",
+                    parameters={"b": 2, "a": 1}, environment_profile="test")
+        self.assertEqual(orchestrator.plan(**args), orchestrator.plan(**args))
+
+    def test_planning_failure_propagates_without_fallback(self):
+        adapter = FakeAdapter(self.backends["next"], fail_plan=True)
+        legacy = FakeAdapter(self.backends["legacy"])
+        orchestrator = self.orchestrator({
+            "next": lambda: adapter, "legacy": lambda: legacy,
+        })
+        with self.assertRaises(OrchestrationError):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-4", operation="build"
+            )
+        self.assertEqual(0, legacy.calls)
+
+    def test_executable_adapter_plan_is_rejected(self):
+        adapter = FakeAdapter(self.backends["next"], executable=True)
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        with self.assertRaises(PlanContractViolation):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-5", operation="build"
+            )
+
+    def test_execute_is_unconditionally_disabled(self):
+        orchestrator = self.orchestrator({})
+        with self.assertRaises(ExecutionUnavailable):
+            orchestrator.execute({"dry_run": True})
+
+    def test_caller_mutation_cannot_change_orchestration_registry(self):
+        registry = deepcopy(self.registry)
+        orchestrator = SuiteOrchestrator(
+            registry, {"next": lambda: FakeAdapter(self.backends["next"])}
+        )
+        registry["backends"][0]["source_commit"] = "0" * 40
+        result = orchestrator.describe("next")
+        self.assertEqual(self.backends["next"]["source_commit"], result["source_revision"])
+
+
+if __name__ == "__main__":
+    unittest.main()
