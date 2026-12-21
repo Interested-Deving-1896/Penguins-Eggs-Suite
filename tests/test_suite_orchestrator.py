@@ -102,6 +102,33 @@ class SuiteOrchestratorTests(unittest.TestCase):
             orchestrator.describe("next")
         self.assertEqual(0, adapter.calls)
 
+    def test_describe_returns_the_validated_snapshot_without_requery(self):
+        class ChangingAdapter(FakeAdapter):
+            def __init__(self, backend):
+                super().__init__(backend)
+                self.descriptions = 0
+
+            def describe(self):
+                self.descriptions += 1
+                result = super().describe()
+                if self.descriptions > 1:
+                    result["source_revision"] = "0" * 40
+                return result
+
+        adapter = ChangingAdapter(self.backends["next"])
+        result = self.orchestrator({"next": lambda: adapter}).describe("next")
+        self.assertEqual(1, adapter.descriptions)
+        self.assertEqual(result["source_revision"], result["adapter"]["source_revision"])
+
+    def test_non_object_description_fails_closed(self):
+        class InvalidAdapter(FakeAdapter):
+            def describe(self):
+                return None
+
+        adapter = InvalidAdapter(self.backends["next"])
+        with self.assertRaises(BackendIdentityMismatch):
+            self.orchestrator({"next": lambda: adapter}).describe("next")
+
     def test_plan_is_bound_to_selected_backend_and_dry_run(self):
         adapter = FakeAdapter(self.backends["next"])
         orchestrator = self.orchestrator({"next": lambda: adapter})
