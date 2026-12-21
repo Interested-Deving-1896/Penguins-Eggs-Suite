@@ -51,7 +51,7 @@ class SuiteOrchestrator:
         self._registry = deepcopy(registry)
         self._factories = dict(adapter_factories)
 
-    def _adapter(self, backend_id: str) -> tuple[dict[str, Any], AdapterLike]:
+    def _adapter(self, backend_id: str) -> tuple[dict[str, Any], AdapterLike, dict[str, Any]]:
         try:
             backend = resolve_backend(self._registry, backend_id)
         except RegistryError as exc:
@@ -70,6 +70,9 @@ class SuiteOrchestrator:
         except Exception as exc:
             raise OrchestrationError(f"adapter description failed for {backend_id!r}: {exc}") from exc
 
+        if not isinstance(identity, dict):
+            raise BackendIdentityMismatch("adapter description must be an object")
+        identity = deepcopy(identity)
         expected = {
             "backend_id": backend["id"],
             "source_repository": backend["source_repository"],
@@ -80,16 +83,16 @@ class SuiteOrchestrator:
             raise BackendIdentityMismatch(
                 f"adapter identity does not match the pinned registry entry for {backend_id!r}"
             )
-        return backend, adapter
+        return backend, adapter, identity
 
     def describe(self, backend_id: str) -> dict[str, Any]:
-        backend, adapter = self._adapter(backend_id)
+        backend, adapter, identity = self._adapter(backend_id)
         return {
             "selection_policy": "explicit",
             "backend_id": backend["id"],
             "source_repository": backend["source_repository"],
             "source_revision": backend["source_commit"],
-            "adapter": deepcopy(adapter.describe()),
+            "adapter": identity,
             "fallback_permitted": False,
         }
 
