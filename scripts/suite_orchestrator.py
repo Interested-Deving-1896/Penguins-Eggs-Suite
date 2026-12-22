@@ -9,7 +9,7 @@ from copy import deepcopy
 from typing import Any, Callable, Protocol
 
 from backend_registry import RegistryError, resolve_backend
-from backend_adapter_contract import AdapterError, ExecutionUnavailable
+from backend_adapter_contract import ExecutionUnavailable
 
 
 class OrchestrationError(RuntimeError):
@@ -62,7 +62,12 @@ class SuiteOrchestrator:
             raise BackendUnavailable(
                 f"no adapter factory is registered for explicitly selected backend {backend_id!r}; fallback is disabled"
             )
-        adapter = factory()
+        try:
+            adapter = factory()
+        except Exception as exc:
+            raise OrchestrationError(
+                f"adapter construction failed for explicitly selected backend {backend_id!r}"
+            ) from exc
         if adapter is None:
             raise BackendUnavailable(f"adapter factory for {backend_id!r} returned no adapter")
         try:

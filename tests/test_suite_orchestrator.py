@@ -160,6 +160,21 @@ class SuiteOrchestratorTests(unittest.TestCase):
             )
         self.assertEqual(0, legacy.calls)
 
+    def test_factory_failure_is_wrapped_without_cross_generation_fallback(self):
+        legacy = FakeAdapter(self.backends["legacy"])
+
+        def broken_factory():
+            raise RuntimeError("fixture construction failure")
+
+        orchestrator = self.orchestrator({
+            "next": broken_factory,
+            "legacy": lambda: legacy,
+        })
+        with self.assertRaises(OrchestrationError) as caught:
+            orchestrator.describe("next")
+        self.assertIn("adapter construction failed", str(caught.exception))
+        self.assertEqual(0, legacy.calls)
+
     def test_executable_adapter_plan_is_rejected(self):
         adapter = FakeAdapter(self.backends["next"], executable=True)
         orchestrator = self.orchestrator({"next": lambda: adapter})
