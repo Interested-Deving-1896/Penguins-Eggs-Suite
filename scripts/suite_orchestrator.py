@@ -105,7 +105,7 @@ class SuiteOrchestrator:
         parameters: dict[str, Any] | None = None,
         environment_profile: str | None = None,
     ) -> dict[str, Any]:
-        backend, adapter = self._adapter(backend_id)
+        backend, adapter, _identity = self._adapter(backend_id)
         try:
             plan = adapter.plan(
                 operation_id=operation_id,
