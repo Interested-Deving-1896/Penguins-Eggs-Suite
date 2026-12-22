@@ -211,6 +211,22 @@ class SuiteOrchestratorTests(unittest.TestCase):
                 backend_id="next", operation_id="test-5", operation="build"
             )
 
+
+    def test_plan_request_must_match_orchestration_request(self):
+        class WrongRequestAdapter(FakeAdapter):
+            def plan(self, **kwargs):
+                result = super().plan(**kwargs)
+                result["operation"] = "different-operation"
+                return result
+
+        adapter = WrongRequestAdapter(self.backends["next"])
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        with self.assertRaises(PlanContractViolation):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-request-binding", operation="build",
+                parameters={"mode": "safe"}, environment_profile="isolated-test",
+            )
+
     def test_execute_is_unconditionally_disabled(self):
         orchestrator = self.orchestrator({})
         with self.assertRaises(ExecutionUnavailable):

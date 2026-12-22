@@ -126,12 +126,20 @@ class SuiteOrchestrator:
             ) from exc
         if not isinstance(plan, dict):
             raise PlanContractViolation("adapter plan must be an object")
+        requested_parameters = deepcopy(parameters) if parameters is not None else {}
         if (
             plan.get("backend_id") != backend["id"]
             or plan.get("source_repository") != backend["source_repository"]
             or plan.get("source_revision") != backend["source_commit"]
         ):
             raise PlanContractViolation("adapter plan identity does not match the selected registry entry")
+        if (
+            plan.get("operation_id") != operation_id
+            or plan.get("operation") != operation
+            or plan.get("parameters") != requested_parameters
+            or plan.get("environment_profile") != environment_profile
+        ):
+            raise PlanContractViolation("adapter plan request does not match the orchestration request")
         if plan.get("dry_run") is not True or plan.get("execution_allowed") is not False:
             raise PlanContractViolation("adapter plans must be dry-run and non-executable")
         return {
