@@ -212,6 +212,22 @@ class SuiteOrchestratorTests(unittest.TestCase):
             )
 
 
+    def test_invalid_request_is_rejected_before_adapter_planning(self):
+        adapter = FakeAdapter(self.backends["next"])
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        invalid_requests = [
+            {"operation_id": "", "operation": "build", "parameters": {}},
+            {"operation_id": "invalid-parameters", "operation": "build", "parameters": []},
+            {"operation_id": "invalid-profile", "operation": "build",
+             "parameters": {}, "environment_profile": "   "},
+            {"operation_id": "invalid-operation", "operation": "Build", "parameters": {}},
+        ]
+        for request in invalid_requests:
+            with self.subTest(request=request):
+                with self.assertRaises(OrchestrationError):
+                    orchestrator.plan(backend_id="next", **request)
+        self.assertEqual(0, adapter.calls)
+
     def test_plan_request_must_match_orchestration_request(self):
         class WrongRequestAdapter(FakeAdapter):
             def plan(self, **kwargs):
