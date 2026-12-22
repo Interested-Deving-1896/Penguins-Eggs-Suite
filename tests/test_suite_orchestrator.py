@@ -175,6 +175,34 @@ class SuiteOrchestratorTests(unittest.TestCase):
         self.assertIn("adapter construction failed", str(caught.exception))
         self.assertEqual(0, legacy.calls)
 
+    def test_description_failure_does_not_expose_adapter_exception_text(self):
+        class FailingDescriptionAdapter(FakeAdapter):
+            def describe(self):
+                raise RuntimeError("secret-token-or-host-path")
+
+        orchestrator = self.orchestrator({
+            "next": lambda: FailingDescriptionAdapter(self.backends["next"])
+        })
+        with self.assertRaises(OrchestrationError) as caught:
+            orchestrator.describe("next")
+        self.assertIn("adapter description failed", str(caught.exception))
+        self.assertNotIn("secret-token-or-host-path", str(caught.exception))
+
+    def test_planning_failure_does_not_expose_adapter_exception_text(self):
+        class FailingPlanAdapter(FakeAdapter):
+            def plan(self, **kwargs):
+                raise RuntimeError("secret-token-or-host-path")
+
+        orchestrator = self.orchestrator({
+            "next": lambda: FailingPlanAdapter(self.backends["next"])
+        })
+        with self.assertRaises(OrchestrationError) as caught:
+            orchestrator.plan(
+                backend_id="next", operation_id="test-redacted-error", operation="inspect"
+            )
+        self.assertIn("planning failed", str(caught.exception))
+        self.assertNotIn("secret-token-or-host-path", str(caught.exception))
+
     def test_executable_adapter_plan_is_rejected(self):
         adapter = FakeAdapter(self.backends["next"], executable=True)
         orchestrator = self.orchestrator({"next": lambda: adapter})
