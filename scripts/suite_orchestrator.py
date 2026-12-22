@@ -73,7 +73,9 @@ class SuiteOrchestrator:
         try:
             identity = adapter.describe()
         except Exception as exc:
-            raise OrchestrationError(f"adapter description failed for {backend_id!r}: {exc}") from exc
+            raise OrchestrationError(
+                f"adapter description failed for explicitly selected backend {backend_id!r}"
+            ) from exc
 
         if not isinstance(identity, dict):
             raise BackendIdentityMismatch("adapter description must be an object")
@@ -120,7 +122,7 @@ class SuiteOrchestrator:
             )
         except Exception as exc:
             raise OrchestrationError(
-                f"planning failed for explicitly selected backend {backend_id!r}: {exc}"
+                f"planning failed for explicitly selected backend {backend_id!r}"
             ) from exc
         if not isinstance(plan, dict):
             raise PlanContractViolation("adapter plan must be an object")
