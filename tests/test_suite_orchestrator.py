@@ -198,5 +198,32 @@ class SuiteOrchestratorTests(unittest.TestCase):
         self.assertEqual(self.backends["next"]["source_commit"], result["source_revision"])
 
 
+    def test_non_object_plan_fails_closed(self):
+        class InvalidPlanAdapter(FakeAdapter):
+            def plan(self, **kwargs):
+                return None
+
+        adapter = InvalidPlanAdapter(self.backends["next"])
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        with self.assertRaises(PlanContractViolation):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-invalid-plan", operation="build"
+            )
+
+    def test_plan_identity_must_match_selected_registry_entry(self):
+        class WrongPlanIdentityAdapter(FakeAdapter):
+            def plan(self, **kwargs):
+                result = super().plan(**kwargs)
+                result["source_revision"] = "0" * 40
+                return result
+
+        adapter = WrongPlanIdentityAdapter(self.backends["next"])
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        with self.assertRaises(PlanContractViolation):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-wrong-plan-identity", operation="build"
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
