@@ -10,6 +10,7 @@ from typing import Any, Callable, Protocol
 
 from backend_registry import RegistryError, resolve_backend
 from backend_adapter_contract import ExecutionUnavailable
+from operation_planner import PlanningError, create_operation_plan
 
 
 class OrchestrationError(RuntimeError):
@@ -113,6 +114,20 @@ class SuiteOrchestrator:
         environment_profile: str | None = None,
     ) -> dict[str, Any]:
         backend, adapter, _identity = self._adapter(backend_id)
+        # Validate requests independently of adapter behavior. A permissive or
+        # malicious adapter must not be able to normalize malformed input into
+        # an apparently valid plan.
+        try:
+            validated_request = create_operation_plan(
+                self._registry,
+                backend_id=backend_id,
+                operation_id=operation_id,
+                operation=operation,
+                parameters=parameters,
+                environment_profile=environment_profile,
+            )
+        except PlanningError as exc:
+            raise OrchestrationError("invalid operation request") from exc
         try:
             plan = adapter.plan(
                 operation_id=operation_id,
@@ -126,7 +141,7 @@ class SuiteOrchestrator:
             ) from exc
         if not isinstance(plan, dict):
             raise PlanContractViolation("adapter plan must be an object")
-        requested_parameters = deepcopy(parameters) if parameters is not None else {}
+        requested_parameters = validated_request["parameters"]
         if (
             plan.get("backend_id") != backend["id"]
             or plan.get("source_repository") != backend["source_repository"]
