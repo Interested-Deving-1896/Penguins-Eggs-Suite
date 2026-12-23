@@ -157,6 +157,11 @@ class SuiteOrchestrator:
             or plan.get("environment_profile") != environment_profile
         ):
             raise PlanContractViolation("adapter plan request does not match the orchestration request")
+        required_contract_fields = (
+            "status", "capability_status", "review_required", "side_effects", "warnings",
+        )
+        if any(plan.get(key) != validated_request.get(key) for key in required_contract_fields):
+            raise PlanContractViolation("adapter plan safety metadata does not match the canonical planner")
         if plan.get("dry_run") is not True or plan.get("execution_allowed") is not False:
             raise PlanContractViolation("adapter plans must be dry-run and non-executable")
         return {
