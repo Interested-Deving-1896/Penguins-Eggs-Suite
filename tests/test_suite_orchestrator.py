@@ -50,8 +50,16 @@ class FakeAdapter:
             "parameters": deepcopy(parameters or {}),
             "environment_profile": environment_profile,
             "plan_id": "sha256:deterministic-test",
+            "status": "planned",
+            "capability_status": "unverified",
+            "review_required": True,
             "dry_run": True,
             "execution_allowed": self.executable,
+            "side_effects": "not-assessed",
+            "warnings": [
+                "No adapter capability evidence has been evaluated.",
+                "This plan is a proposal only; execution and authorization are not implemented.",
+            ],
         }
 
 
@@ -288,6 +296,24 @@ class SuiteOrchestratorTests(unittest.TestCase):
         with self.assertRaises(PlanContractViolation):
             orchestrator.plan(
                 backend_id="next", operation_id="test-wrong-plan-identity", operation="build"
+            )
+
+
+    def test_adapter_cannot_downgrade_safety_metadata(self):
+        class UnsafeMetadataAdapter(FakeAdapter):
+            def plan(self, **kwargs):
+                result = super().plan(**kwargs)
+                result["capability_status"] = "verified"
+                result["review_required"] = False
+                result["side_effects"] = "none"
+                result["warnings"] = []
+                return result
+
+        adapter = UnsafeMetadataAdapter(self.backends["next"])
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        with self.assertRaises(PlanContractViolation):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-safety-metadata", operation="build"
             )
 
 
