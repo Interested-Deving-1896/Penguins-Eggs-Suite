@@ -113,10 +113,10 @@ class SuiteOrchestrator:
         parameters: dict[str, Any] | None = None,
         environment_profile: str | None = None,
     ) -> dict[str, Any]:
-        backend, adapter, _identity = self._adapter(backend_id)
-        # Validate requests independently of adapter behavior. A permissive or
-        # malicious adapter must not be able to normalize malformed input into
-        # an apparently valid plan.
+        # Validate the complete request before constructing or describing an
+        # adapter. Factories are injected extension points and must not be
+        # invoked for malformed requests, even if they are expected to be
+        # side-effect-free.
         try:
             validated_request = create_operation_plan(
                 self._registry,
@@ -126,8 +126,10 @@ class SuiteOrchestrator:
                 parameters=parameters,
                 environment_profile=environment_profile,
             )
-        except PlanningError as exc:
+        except (PlanningError, RegistryError) as exc:
             raise OrchestrationError("invalid operation request") from exc
+
+        backend, adapter, _identity = self._adapter(backend_id)
         try:
             plan = adapter.plan(
                 operation_id=operation_id,
