@@ -11,6 +11,7 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from backend_registry import load_registry
 
@@ -108,7 +109,17 @@ def validate_evidence_envelope(envelope: Any, registry: dict[str, Any]) -> dict[
             raise EvidenceError(f"test_runs[{index}].repository does not match the backend source")
         if not isinstance(run["run_id"], int) or isinstance(run["run_id"], bool) or run["run_id"] <= 0:
             raise EvidenceError(f"test_runs[{index}].run_id must be a positive integer")
-        _nonempty_string(run["run_url"], f"test_runs[{index}].run_url")
+        run_url = _nonempty_string(run["run_url"], f"test_runs[{index}].run_url")
+        parsed = urlsplit(run_url)
+        expected_path = f"/{backend['source_repository']}/actions/runs/{run['run_id']}"
+        if (
+            parsed.scheme != "https"
+            or parsed.netloc != "github.com"
+            or parsed.path != expected_path
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise EvidenceError(f"test_runs[{index}].run_url must be the canonical GitHub Actions URL for its repository and run_id")
         if run["head_sha"] != revision:
             raise EvidenceError(f"test_runs[{index}] head_sha does not match the backend source revision")
 
