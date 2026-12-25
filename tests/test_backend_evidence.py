@@ -36,6 +36,16 @@ def envelope():
     }
 
 
+def test_run():
+    return {
+        "provider": "github-actions",
+        "repository": BACKEND["source_repository"],
+        "run_id": 123,
+        "run_url": f"https://github.com/{BACKEND['source_repository']}/actions/runs/123",
+        "head_sha": BACKEND["source_commit"],
+    }
+
+
 class BackendEvidenceTests(unittest.TestCase):
     def test_valid_envelope_remains_unverified_and_non_promoting(self):
         result = validate_evidence_envelope(envelope(), REGISTRY)
@@ -84,27 +94,33 @@ class BackendEvidenceTests(unittest.TestCase):
 
     def test_test_run_must_match_source_repo_and_revision(self):
         item = envelope()
-        item["test_runs"] = [{
-            "provider": "github-actions",
-            "repository": BACKEND["source_repository"],
-            "run_id": 123,
-            "run_url": "https://github.com/example/repo/actions/runs/123",
-            "head_sha": "0" * 40,
-        }]
+        run = test_run()
+        run["head_sha"] = "0" * 40
+        item["test_runs"] = [run]
         with self.assertRaisesRegex(EvidenceError, "head_sha"):
+            validate_evidence_envelope(item, REGISTRY)
+
+    def test_test_run_url_must_be_canonical_and_repository_bound(self):
+        item = envelope()
+        run = test_run()
+        run["run_url"] = "https://github.com.attacker.invalid/owner/repo/actions/runs/123"
+        item["test_runs"] = [run]
+        with self.assertRaisesRegex(EvidenceError, "canonical GitHub Actions URL"):
             validate_evidence_envelope(item, REGISTRY)
 
     def test_test_run_id_must_be_positive_integer_not_boolean(self):
         item = envelope()
-        item["test_runs"] = [{
-            "provider": "github-actions",
-            "repository": BACKEND["source_repository"],
-            "run_id": True,
-            "run_url": "https://github.com/example/repo/actions/runs/123",
-            "head_sha": BACKEND["source_commit"],
-        }]
+        run = test_run()
+        run["run_id"] = True
+        item["test_runs"] = [run]
         with self.assertRaisesRegex(EvidenceError, "positive integer"):
             validate_evidence_envelope(item, REGISTRY)
+
+    def test_canonical_test_run_reference_is_accepted(self):
+        item = envelope()
+        item["test_runs"] = [test_run()]
+        result = validate_evidence_envelope(item, REGISTRY)
+        self.assertTrue(result["valid"])
 
     def test_limitations_are_mandatory(self):
         item = envelope()
