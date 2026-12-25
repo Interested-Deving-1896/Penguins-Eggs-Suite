@@ -157,6 +157,13 @@ class SuiteOrchestrator:
             or plan.get("environment_profile") != environment_profile
         ):
             raise PlanContractViolation("adapter plan request does not match the orchestration request")
+        if (
+            plan.get("contract_version") != validated_request.get("contract_version")
+            or plan.get("plan_id") != validated_request.get("plan_id")
+        ):
+            raise PlanContractViolation(
+                "adapter plan digest or contract version does not match the canonical planner"
+            )
         required_contract_fields = (
             "status", "capability_status", "review_required", "side_effects", "warnings",
         )
