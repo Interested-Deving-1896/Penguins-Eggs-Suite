@@ -74,11 +74,27 @@ evidence at the pins shown above, not a runtime qualification.
 ### Stage A — metadata-only qualification harness
 
 - Keep the existing `MetadataOnlyBackendAdapter` and fake orchestration tests.
-- Add a machine-readable evidence envelope with exact source identity, evidence-file
-  digests, test-run references, reviewer identity and explicit limitations.
-- Reject evidence for a different backend ID, repository or revision.
-- Treat all evidence as untrusted input until independently verified; a caller-supplied
-  `reviewed` field is not cryptographic attestation.
+- Validate a machine-readable envelope with exact backend ID, source repository and
+  immutable revision; evidence references and declared SHA-256 digests; optional
+  GitHub Actions run references; and explicit limitations.
+- The validator is `scripts/backend_evidence.py`. Example:
+
+  ```sh
+  python scripts/backend_evidence.py \
+    --registry config/generation-backends.json \
+    --envelope evidence-envelope.json
+  ```
+
+- The envelope is an intake/consistency record only. The validator does not fetch
+  evidence references, recompute their digests, authenticate run URLs, verify reviewer
+  identity, or change the capability catalogue.
+- Its output always remains `assessment: unverified` and explicitly reports that
+  capability promotion, evidence verification, digest recomputation and reviewer
+  attestation verification did not occur.
+- Reviewer identity is not required while project review requirements are deferred.
+  No caller-supplied `reviewed` or `approved` field is accepted as proof.
+- Reject evidence for a different backend ID, repository or revision, and reject
+  unknown fields or missing limitations.
 - Keep `execute` unconditionally unavailable.
 
 ### Stage B — one read-only capability at a time
