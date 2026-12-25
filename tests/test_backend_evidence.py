@@ -108,6 +108,14 @@ class BackendEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(EvidenceError, "canonical GitHub Actions URL"):
             validate_evidence_envelope(item, REGISTRY)
 
+    def test_test_run_url_rejects_whitespace_prefix(self):
+        item = envelope()
+        run = test_run()
+        run["run_url"] = " " + run["run_url"]
+        item["test_runs"] = [run]
+        with self.assertRaisesRegex(EvidenceError, "exactly match the canonical"):
+            validate_evidence_envelope(item, REGISTRY)
+
     def test_test_run_id_must_be_positive_integer_not_boolean(self):
         item = envelope()
         run = test_run()
