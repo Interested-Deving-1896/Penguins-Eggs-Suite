@@ -71,7 +71,8 @@ def validate_evidence_envelope(envelope: Any, registry: dict[str, Any]) -> dict[
         raise EvidenceError("source_revision must be a full immutable revision")
     if revision != backend["source_commit"]:
         raise EvidenceError("source_revision does not match the immutable backend registry")
-    if envelope["scope"] not in _SCOPES:
+    scope = envelope["scope"]
+    if not isinstance(scope, str) or scope not in _SCOPES:
         raise EvidenceError("scope is not an allowed evidence scope")
     # Intake never upgrades trust or capability state. Review is intentionally
     # not a required field while project review requirements are deferred.
@@ -86,7 +87,8 @@ def validate_evidence_envelope(envelope: Any, registry: dict[str, Any]) -> dict[
             raise EvidenceError(f"evidence[{index}] must be an object")
         if set(item) != _ALLOWED_EVIDENCE:
             raise EvidenceError(f"evidence[{index}] must contain exactly {', '.join(sorted(_ALLOWED_EVIDENCE))}")
-        if item["kind"] not in _EVIDENCE_KINDS:
+        kind = item["kind"]
+        if not isinstance(kind, str) or kind not in _EVIDENCE_KINDS:
             raise EvidenceError(f"evidence[{index}].kind is invalid")
         _nonempty_string(item["reference"], f"evidence[{index}].reference")
         if not isinstance(item["sha256"], str) or not _SHA256.fullmatch(item["sha256"]):
