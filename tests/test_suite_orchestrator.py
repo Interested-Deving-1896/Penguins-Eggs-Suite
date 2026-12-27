@@ -321,6 +321,21 @@ class SuiteOrchestratorTests(unittest.TestCase):
                 operation="build", parameters={"enabled": 1},
             )
 
+    def test_adapter_cannot_change_safety_metadata_json_scalar_types(self):
+        class CoercedSafetyMetadataAdapter(FakeAdapter):
+            def plan(self, **kwargs):
+                result = super().plan(**kwargs)
+                result["review_required"] = 1
+                return result
+
+        adapter = CoercedSafetyMetadataAdapter(self.backends["next"])
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        with self.assertRaises(PlanContractViolation):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-strict-safety-metadata",
+                operation="build",
+            )
+
     def test_adapter_cannot_replace_canonical_plan_digest(self):
         class TamperedDigestAdapter(FakeAdapter):
             def plan(self, **kwargs):
