@@ -44,6 +44,16 @@ class BDFSArtifactContractTests(unittest.TestCase):
         self.assertFalse(result["execution_allowed"])
         self.assertFalse(result["writes_performed"])
 
+    def test_suite_generated_record_can_preserve_backend_provenance(self):
+        record = fixture_record()
+        record["source"].update({
+            "project": "penguins-eggs-suite",
+            "revision": "c" * 40,
+        })
+        result = validate_bdfs_artifact_record(record, self.registry)
+        self.assertEqual("next", result["backend_id"])
+        self.assertEqual("unverified", result["assessment"])
+
     def test_legacy_backend_pin_is_bound_to_registry(self):
         record = fixture_record()
         record["source"] = {
