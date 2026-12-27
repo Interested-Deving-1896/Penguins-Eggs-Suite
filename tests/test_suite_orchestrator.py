@@ -292,6 +292,35 @@ class SuiteOrchestratorTests(unittest.TestCase):
             )
 
 
+    def test_adapter_cannot_add_uncommitted_plan_fields(self):
+        class ExtendedPlanAdapter(FakeAdapter):
+            def plan(self, **kwargs):
+                result = super().plan(**kwargs)
+                result["execution_command"] = "unreviewed-command"
+                return result
+
+        adapter = ExtendedPlanAdapter(self.backends["next"])
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        with self.assertRaisesRegex(PlanContractViolation, "fields do not match"):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-extra-plan-field", operation="build"
+            )
+
+    def test_adapter_cannot_change_json_scalar_types_under_python_equality(self):
+        class CoercedParameterAdapter(FakeAdapter):
+            def plan(self, **kwargs):
+                result = super().plan(**kwargs)
+                result["parameters"]["enabled"] = True
+                return result
+
+        adapter = CoercedParameterAdapter(self.backends["next"])
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        with self.assertRaises(PlanContractViolation):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-strict-json-equality",
+                operation="build", parameters={"enabled": 1},
+            )
+
     def test_adapter_cannot_replace_canonical_plan_digest(self):
         class TamperedDigestAdapter(FakeAdapter):
             def plan(self, **kwargs):
