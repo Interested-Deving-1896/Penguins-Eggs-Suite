@@ -37,7 +37,7 @@ execution boundary remains disabled.
 Run:
 
 ```sh
-python -m unittest tests.test_diagnostic_snapshot -v
+python -m unittest discover -s tests -p 'test_diagnostic_snapshot.py' -v
 ```
 
 The tests use synthetic strings only. They do not read host files or execute
