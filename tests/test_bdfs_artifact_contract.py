@@ -1,0 +1,141 @@
+import sys
+import unittest
+from copy import deepcopy
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from backend_registry import load_registry
+from bdfs_artifact_contract import ArtifactRecordError, validate_bdfs_artifact_record
+
+
+def fixture_record():
+    return {
+        "schema_version": "1.0.0",
+        "artifact_id": "fixture-image-001",
+        "kind": "iso",
+        "path": "/srv/bdfs/artifacts/fixture.iso",
+        "size_bytes": 1234,
+        "sha256": "a" * 64,
+        "read_only": True,
+        "source": {
+            "project": "oa-tools",
+            "generation": "next",
+            "revision": "665afd89b7d77f2c8033654a0ff2a54ddf9005a0",
+            "backend_id": "next",
+            "backend_revision": "665afd89b7d77f2c8033654a0ff2a54ddf9005a0",
+        },
+        "validation": {"state": "not-run", "evidence": []},
+    }
+
+
+class BDFSArtifactContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.registry = load_registry(ROOT / "config" / "generation-backends.json")
+
+    def test_valid_pinned_backend_record_remains_unverified(self):
+        result = validate_bdfs_artifact_record(fixture_record(), self.registry)
+        self.assertEqual("metadata-valid", result["result"])
+        self.assertEqual("unverified", result["assessment"])
+        self.assertFalse(result["byte_integrity_verified"])
+        self.assertFalse(result["provenance_authenticated"])
+        self.assertFalse(result["execution_allowed"])
+        self.assertFalse(result["writes_performed"])
+
+    def test_legacy_backend_pin_is_bound_to_registry(self):
+        record = fixture_record()
+        record["source"] = {
+            "project": "penguins-eggs",
+            "generation": "legacy",
+            "revision": "6dec057e70b5069e60e3d8330824e9040a773a75",
+            "backend_id": "legacy",
+            "backend_revision": "6dec057e70b5069e60e3d8330824e9040a773a75",
+        }
+        self.assertEqual("legacy", validate_bdfs_artifact_record(record, self.registry)["backend_id"])
+
+    def test_unknown_fields_fail_closed(self):
+        record = fixture_record()
+        record["trusted"] = True
+        with self.assertRaisesRegex(ArtifactRecordError, "unknown"):
+            validate_bdfs_artifact_record(record, self.registry)
+
+    def test_non_read_only_record_is_rejected(self):
+        record = fixture_record()
+        record["read_only"] = False
+        with self.assertRaisesRegex(ArtifactRecordError, "read_only"):
+            validate_bdfs_artifact_record(record, self.registry)
+
+    def test_stale_backend_revision_is_rejected(self):
+        record = fixture_record()
+        record["source"]["backend_revision"] = "b" * 40
+        with self.assertRaisesRegex(ArtifactRecordError, "immutable pin"):
+            validate_bdfs_artifact_record(record, self.registry)
+
+    def test_generation_mismatch_is_rejected(self):
+        record = fixture_record()
+        record["source"]["generation"] = "legacy"
+        with self.assertRaisesRegex(ArtifactRecordError, "generation"):
+            validate_bdfs_artifact_record(record, self.registry)
+
+    def test_backend_source_requires_identity(self):
+        record = fixture_record()
+        record["source"].pop("backend_id")
+        record["source"].pop("backend_revision")
+        with self.assertRaisesRegex(ArtifactRecordError, "require explicit backend"):
+            validate_bdfs_artifact_record(record, self.registry)
+
+    def test_backend_identity_fields_must_be_paired(self):
+        record = fixture_record()
+        record["source"].pop("backend_revision")
+        with self.assertRaisesRegex(ArtifactRecordError, "supplied together"):
+            validate_bdfs_artifact_record(record, self.registry)
+
+    def test_path_must_be_normalized_absolute(self):
+        for path in ("relative.iso", "/srv/../etc/passwd", "/srv//image.iso"):
+            record = fixture_record()
+            record["path"] = path
+            with self.subTest(path=path), self.assertRaises(ArtifactRecordError):
+                validate_bdfs_artifact_record(record, self.registry)
+
+    def test_boolean_is_not_a_valid_size(self):
+        record = fixture_record()
+        record["size_bytes"] = True
+        with self.assertRaisesRegex(ArtifactRecordError, "non-negative integer"):
+            validate_bdfs_artifact_record(record, self.registry)
+
+    def test_invalid_digest_is_rejected(self):
+        record = fixture_record()
+        record["sha256"] = "A" * 64
+        with self.assertRaisesRegex(ArtifactRecordError, "lowercase"):
+            validate_bdfs_artifact_record(record, self.registry)
+
+    def test_unrecognized_validation_state_is_rejected(self):
+        record = fixture_record()
+        record["validation"]["state"] = "trusted"
+        with self.assertRaisesRegex(ArtifactRecordError, "validation.state"):
+            validate_bdfs_artifact_record(record, self.registry)
+
+    def test_validation_claim_does_not_upgrade_assessment(self):
+        record = fixture_record()
+        record["validation"] = {"state": "pass", "evidence": [{"check": "sha256", "result": "pass"}]}
+        result = validate_bdfs_artifact_record(record, self.registry)
+        self.assertEqual("unverified", result["assessment"])
+        self.assertFalse(result["byte_integrity_verified"])
+
+    def test_source_revision_for_backend_project_must_match_pin(self):
+        record = fixture_record()
+        record["source"]["revision"] = "b" * 40
+        with self.assertRaisesRegex(ArtifactRecordError, "source revision"):
+            validate_bdfs_artifact_record(record, self.registry)
+
+    def test_input_is_not_mutated(self):
+        record = fixture_record()
+        original = deepcopy(record)
+        validate_bdfs_artifact_record(record, self.registry)
+        self.assertEqual(original, record)
+
+
+if __name__ == "__main__":
+    unittest.main()
