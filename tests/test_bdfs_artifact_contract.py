@@ -92,6 +92,28 @@ class BDFSArtifactContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ArtifactRecordError, "supplied together"):
             validate_bdfs_artifact_record(record, self.registry)
 
+    def test_null_backend_identity_fields_are_rejected(self):
+        record = fixture_record()
+        record["source"]["backend_id"] = None
+        record["source"]["backend_revision"] = None
+        with self.assertRaises(ArtifactRecordError):
+            validate_bdfs_artifact_record(record, self.registry)
+
+    def test_wrong_typed_enum_fields_fail_closed(self):
+        for field, value in (("kind", []),):
+            record = fixture_record()
+            record[field] = value
+            with self.subTest(field=field), self.assertRaises(ArtifactRecordError):
+                validate_bdfs_artifact_record(record, self.registry)
+        record = fixture_record()
+        record["source"]["project"] = []
+        with self.assertRaises(ArtifactRecordError):
+            validate_bdfs_artifact_record(record, self.registry)
+        record = fixture_record()
+        record["validation"]["state"] = []
+        with self.assertRaises(ArtifactRecordError):
+            validate_bdfs_artifact_record(record, self.registry)
+
     def test_path_must_be_normalized_absolute(self):
         for path in ("relative.iso", "/srv/../etc/passwd", "/srv//image.iso"):
             record = fixture_record()
