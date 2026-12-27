@@ -79,6 +79,12 @@ class BDFSArtifactContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ArtifactRecordError, "generation"):
             validate_bdfs_artifact_record(record, self.registry)
 
+    def test_source_project_mismatch_is_rejected(self):
+        record = fixture_record()
+        record["source"]["project"] = "penguins-eggs"
+        with self.assertRaisesRegex(ArtifactRecordError, "source project"):
+            validate_bdfs_artifact_record(record, self.registry)
+
     def test_backend_source_requires_identity(self):
         record = fixture_record()
         record["source"].pop("backend_id")
