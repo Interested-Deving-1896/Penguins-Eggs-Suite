@@ -26,6 +26,8 @@ class DiagnosticInputError(ValueError):
 def _parse_value(raw: str, line_number: int) -> str:
     # shlex parses quoting as data only; no shell is invoked and substitutions
     # remain literal text. Require exactly one token to reject shell-like syntax.
+    if raw == "":
+        return ""
     try:
         tokens = shlex.split(raw, comments=False, posix=True)
     except ValueError as exc:
