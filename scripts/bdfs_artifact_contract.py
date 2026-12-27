@@ -127,6 +127,8 @@ def validate_bdfs_artifact_record(
         if generation != backend["generation"]:
             raise ArtifactRecordError("source generation does not match the selected backend")
         expected_project = "oa-tools" if backend_id == "next" else "penguins-eggs"
+        if project in {"oa-tools", "penguins-eggs"} and project != expected_project:
+            raise ArtifactRecordError("source project does not match the selected backend")
         if project == expected_project and source_revision != pinned_revision:
             raise ArtifactRecordError("source revision does not match the pinned backend revision")
     elif project in {"oa-tools", "penguins-eggs"}:
