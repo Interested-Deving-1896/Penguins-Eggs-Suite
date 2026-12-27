@@ -83,7 +83,7 @@ def validate_bdfs_artifact_record(
         raise ArtifactRecordError("kind is not a supported BDFS artifact kind")
     path = _string(record["path"], "path", maximum=4096)
     pure_path = PurePosixPath(path)
-    if (not path.startswith("/") or str(pure_path) != path
+    if (len(path) < 2 or not path.startswith("/") or str(pure_path) != path
             or any(part in {".", ".."} for part in pure_path.parts)
             or any(ord(char) < 32 for char in path)):
         raise ArtifactRecordError("path must be an absolute normalized path")
