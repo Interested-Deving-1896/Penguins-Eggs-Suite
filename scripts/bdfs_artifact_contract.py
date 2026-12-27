@@ -79,11 +79,13 @@ def validate_bdfs_artifact_record(
     artifact_id = _string(record["artifact_id"], "artifact_id", maximum=96)
     if not _IDENTIFIER.fullmatch(artifact_id):
         raise ArtifactRecordError("artifact_id has an invalid format")
-    if record["kind"] not in _KINDS:
+    if not isinstance(record["kind"], str) or record["kind"] not in _KINDS:
         raise ArtifactRecordError("kind is not a supported BDFS artifact kind")
     path = _string(record["path"], "path", maximum=4096)
     pure_path = PurePosixPath(path)
-    if not path.startswith("/") or str(pure_path) != path or any(part in {".", ".."} for part in pure_path.parts):
+    if (not path.startswith("/") or str(pure_path) != path
+            or any(part in {".", ".."} for part in pure_path.parts)
+            or any(ord(char) < 32 for char in path)):
         raise ArtifactRecordError("path must be an absolute normalized path")
     size = record["size_bytes"]
     if isinstance(size, bool) or not isinstance(size, int) or size < 0:
@@ -103,14 +105,17 @@ def validate_bdfs_artifact_record(
         raise ArtifactRecordError("source fields do not match the strict BDFS contract")
     project = source["project"]
     generation = source["generation"]
-    if project not in _PROJECTS or generation not in _GENERATIONS:
+    if (not isinstance(project, str) or project not in _PROJECTS
+            or not isinstance(generation, str) or generation not in _GENERATIONS):
         raise ArtifactRecordError("source project or generation is not recognized")
     source_revision = _revision(source["revision"], "source.revision")
+    has_backend_id = "backend_id" in source
+    has_backend_revision = "backend_revision" in source
+    if has_backend_id != has_backend_revision:
+        raise ArtifactRecordError("backend_id and backend_revision must be supplied together")
     backend_id = source.get("backend_id")
     backend_revision = source.get("backend_revision")
-    if (backend_id is None) != (backend_revision is None):
-        raise ArtifactRecordError("backend_id and backend_revision must be supplied together")
-    if backend_id is not None:
+    if has_backend_id:
         _string(backend_id, "source.backend_id", maximum=96)
         try:
             backend = resolve_backend(registry, backend_id)
@@ -130,7 +135,7 @@ def validate_bdfs_artifact_record(
     validation = record["validation"]
     if not isinstance(validation, dict) or set(validation) != _ALLOWED_VALIDATION:
         raise ArtifactRecordError("validation must contain exactly state and evidence")
-    if validation["state"] not in _STATES:
+    if not isinstance(validation["state"], str) or validation["state"] not in _STATES:
         raise ArtifactRecordError("validation.state is not recognized")
     evidence = validation["evidence"]
     if not isinstance(evidence, list):
@@ -139,7 +144,7 @@ def validate_bdfs_artifact_record(
         if not isinstance(item, dict) or set(item) - _ALLOWED_EVIDENCE or not {"check", "result"} <= set(item):
             raise ArtifactRecordError(f"validation.evidence[{index}] has invalid fields")
         _string(item["check"], f"validation.evidence[{index}].check", maximum=256)
-        if item["result"] not in _EVIDENCE_RESULTS:
+        if not isinstance(item["result"], str) or item["result"] not in _EVIDENCE_RESULTS:
             raise ArtifactRecordError(f"validation.evidence[{index}].result is invalid")
         if "details" in item:
             if not isinstance(item["details"], str) or len(item["details"]) > 2048:
