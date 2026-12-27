@@ -121,7 +121,7 @@ class BDFSArtifactContractTests(unittest.TestCase):
             validate_bdfs_artifact_record(record, self.registry)
 
     def test_path_must_be_normalized_absolute(self):
-        for path in ("relative.iso", "/srv/../etc/passwd", "/srv//image.iso"):
+        for path in ("relative.iso", "/", "/srv/../etc/passwd", "/srv//image.iso"):
             record = fixture_record()
             record["path"] = path
             with self.subTest(path=path), self.assertRaises(ArtifactRecordError):
