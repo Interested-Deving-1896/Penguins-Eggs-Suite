@@ -29,7 +29,8 @@ class DiagnosticSnapshotTests(unittest.TestCase):
         )
         serialized = repr(result)
         self.assertNotIn("never-return-this", serialized)
-        self.assertNotIn("secret", serialized)
+        self.assertNotIn("ROOT_PASSWORD", serialized)
+        self.assertNotIn("TOKEN", serialized)
         self.assertNotIn("HOME_URL", serialized)
         self.assertEqual("debian", result["distribution"]["id"])
 
