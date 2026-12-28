@@ -1,0 +1,341 @@
+{
+  "schema_version": "1.0",
+  "audit_snapshot": {
+    "parent_repository": "Interested-Deving-1896/penguins-eggs",
+    "parent_commit": "6dec057e70b5069e60e3d8330824e9040a773a75",
+    "audit_date": "2026-12-13",
+    "method": "GitHub Contents API root-directory listings and exact pinned LICENSE blob retrieval; exact pinned candidate file contents inspected for distrobuilder, incus-platform, kernel-manager and recovery",
+    "scope": "root-level LICENSE evidence only; not a complete file-level license, notice, dependency, or legal review"
+  },
+  "policy": {
+    "import_status": "blocked",
+    "license_review_status": "pending",
+    "root_license_presence_is_not_legal_clearance": true,
+    "github_spdx_metadata_is_not_substituted_for_file_evidence": true
+  },
+  "repositories": [
+    {
+      "repository": "Interested-Deving-1896/os_release",
+      "repository_id": 1027403878,
+      "pinned_commit": "8ddecbe7965ec069e439b81e9c9db849e0b579c1",
+      "root_license_path": "LICENSE",
+      "root_license_blob_sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "observed_text": "Apache-2.0",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": [
+        {
+          "path": "LICENSE",
+          "blob_sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+          "observed_text": "Apache-2.0"
+        }
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit",
+      "content_inspection": "Root LICENSE contains the full Apache License 2.0 text, including redistribution conditions requiring retention of applicable notices and provision of the license. No separate NOTICE, AUTHORS, COPYING or other license candidate was found in the complete untruncated recursive path inventory; file headers and dependency notices still require review."
+    },
+    {
+      "repository": "Interested-Deving-1896/eggs-ai",
+      "repository_id": 1167999281,
+      "pinned_commit": "b51a9d2270783b79fb6febdb1c60ddec6213cf39",
+      "root_license_path": "LICENSE",
+      "root_license_blob_sha": "4066f5744d4d7a988ea0bc81f52571d5d20f8a4d",
+      "observed_text": "MIT",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": [
+        {
+          "path": "LICENSE",
+          "blob_sha": "4066f5744d4d7a988ea0bc81f52571d5d20f8a4d",
+          "observed_text": "MIT"
+        }
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit",
+      "content_inspection": "Root LICENSE is an MIT grant naming Eggs-AI Contributors (2026). Root package.json declares MIT and author Eggs-AI Contributors and points repository/homepage/bugs to the GitLab eggs-ai project. The same pinned tree contains myclaw/package.json for @sworddut/myclaw, with no matching nested LICENSE/COPYING/NOTICE/AUTHORS path in the recursive inventory; its package manifest points to the separate github.com/sworddut/myclaw project and omits a license field. Treat myclaw as a distinct vendored component with unresolved license/notice provenance; the root MIT notice is not evidence that it covers myclaw."
+    },
+    {
+      "repository": "Interested-Deving-1896/eggs-gui",
+      "repository_id": 1167034536,
+      "pinned_commit": "aa1888d9e5e4be83fbe434757cf5b7c6f6700cfd",
+      "root_license_path": "LICENSE",
+      "root_license_blob_sha": "ce88b5fd6b3be89b32c04119091829db855f6402",
+      "observed_text": "MIT",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": [
+        {
+          "path": "LICENSE",
+          "blob_sha": "ce88b5fd6b3be89b32c04119091829db855f6402",
+          "observed_text": "MIT"
+        }
+      ]
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-distrobuilder",
+      "repository_id": 1200148898,
+      "pinned_commit": "6d297ea0563b9cceeff77bdefc3eb81d960f073c",
+      "root_license_path": null,
+      "root_license_blob_sha": null,
+      "observed_text": "not_found_at_root",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": [
+        {
+          "path": "distrobuilder/AUTHORS",
+          "blob_sha": "f7c0c6a2e33e5433a280ecf9549c096e746b8f8d",
+          "observed_text": "Apache-2.0 scope statement (AUTHORS file; not a license grant by itself)",
+          "content_inspection": "Explicitly states Apache-2.0 applies unless a specific file header says otherwise; points authorship to commit history and file headers."
+        },
+        {
+          "path": "distrobuilder/COPYING",
+          "blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "observed_text": "Apache-2.0 license text",
+          "content_inspection": "Full Apache License 2.0 text; inspected header and grant/definitions."
+        },
+        {
+          "path": "menu/LICENSE",
+          "blob_sha": "ca0304a1ad0594f309a1e1899edcab4ff2f9f663",
+          "observed_text": "MIT license text",
+          "content_inspection": "MIT grant with explicit copyright notice: Stuart Cardall, 2023; preserve this notice with the menu component."
+        }
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit"
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-eggs-audit",
+      "repository_id": 1193064558,
+      "pinned_commit": "eda8e8fb4e00ed902fc5bff26dffa76303185e7b",
+      "root_license_path": "LICENSE",
+      "root_license_blob_sha": "d6bcfc1ac1b7bf157c3d3fbea012fa45531570de",
+      "observed_text": "MIT",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": [
+        {
+          "path": "LICENSE",
+          "blob_sha": "d6bcfc1ac1b7bf157c3d3fbea012fa45531570de",
+          "observed_text": "MIT"
+        }
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit",
+      "content_inspection": "Root LICENSE contains an MIT grant with copyright notice 'penguins-eggs-integrations' (2025). package.json declares MIT but uses package name penguins-eggs-audit and author penguins-eggs-audit, so the notice-holder/package-author distinction should be confirmed with the rights holder. The complete recursive path inventory found no additional license/notice candidate; this does not cover third-party dependencies or file-level headers."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-eggs-integrations",
+      "repository_id": 1169663441,
+      "pinned_commit": "38a91ce6859098a913660388f0b931378029d497",
+      "root_license_path": "LICENSE",
+      "root_license_blob_sha": "d6bcfc1ac1b7bf157c3d3fbea012fa45531570de",
+      "observed_text": "MIT",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": [
+        {
+          "path": "LICENSE",
+          "blob_sha": "d6bcfc1ac1b7bf157c3d3fbea012fa45531570de",
+          "observed_text": "MIT"
+        }
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit",
+      "content_inspection": "Root LICENSE contains an MIT grant with copyright notice 'penguins-eggs-integrations' (2025), consistent with package.json author and package name. The complete recursive path inventory found no additional license/notice candidate; third-party dependency and file-header review remains required."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-eggs-prefix",
+      "repository_id": 1252460445,
+      "pinned_commit": "ffbefd5e122952fe5df61eede62e7d3c33d56d65",
+      "root_license_path": "LICENSE",
+      "root_license_blob_sha": "4dc48cea3854f2e0ae4a6f1223def7d1863dd4ea",
+      "observed_text": "MIT",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": [
+        {
+          "path": "LICENSE",
+          "blob_sha": "4dc48cea3854f2e0ae4a6f1223def7d1863dd4ea",
+          "observed_text": "MIT"
+        }
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit",
+      "content_inspection": "Root LICENSE contains an MIT grant with copyright notice 'Interested-Deving-1896' (2025). The complete recursive path inventory found no additional license/notice candidate; file-level headers, contributor authority and third-party dependency notices remain unreviewed."
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-eggs-stage3",
+      "repository_id": 1251978870,
+      "pinned_commit": "7462cc81a066d0797c9110423a83d33904a64aba",
+      "root_license_path": null,
+      "root_license_blob_sha": null,
+      "observed_text": "not_found_at_root",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": []
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-immutable-framework",
+      "repository_id": 1196660640,
+      "pinned_commit": "716bd33f7d88d554a2b511e045762d2d1dc662c8",
+      "root_license_path": null,
+      "root_license_blob_sha": null,
+      "observed_text": "not_found_at_root",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": []
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-incus-platform",
+      "repository_id": 1200957214,
+      "pinned_commit": "bdffaed456f4d2733f40d2d457949afe3eabedfc",
+      "root_license_path": "LICENSE",
+      "root_license_blob_sha": "53d1f3d01864c35841739c55aeba9700657627b7",
+      "observed_text": "GPL-3.0",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": [
+        {
+          "path": "LICENSE",
+          "blob_sha": "53d1f3d01864c35841739c55aeba9700657627b7",
+          "observed_text": "GPL-3.0",
+          "content_inspection": "Full GNU GPL version 3 text; repository-root notice."
+        },
+        {
+          "path": "distrobuilder/distrobuilder/AUTHORS",
+          "blob_sha": "f7c0c6a2e33e5433a280ecf9549c096e746b8f8d",
+          "observed_text": "Apache-2.0 scope statement (AUTHORS file; not a license grant by itself)",
+          "content_inspection": "Embedded distrobuilder scope statement: Apache-2.0 unless a specific file header says otherwise."
+        },
+        {
+          "path": "distrobuilder/distrobuilder/COPYING",
+          "blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "observed_text": "Apache-2.0 license text",
+          "content_inspection": "Embedded full Apache License 2.0 text."
+        },
+        {
+          "path": "distrobuilder/menu/LICENSE",
+          "blob_sha": "ca0304a1ad0594f309a1e1899edcab4ff2f9f663",
+          "observed_text": "MIT license text",
+          "content_inspection": "Embedded MIT grant with copyright notice: Stuart Cardall, 2023."
+        }
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit"
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-kernel-manager",
+      "repository_id": 1196660618,
+      "pinned_commit": "58619c555129a7b170dd51c260623f1f1b745082",
+      "root_license_path": "LICENSE",
+      "root_license_blob_sha": "53d1f3d01864c35841739c55aeba9700657627b7",
+      "observed_text": "GPL-3.0",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": [
+        {
+          "path": "LICENSE",
+          "blob_sha": "53d1f3d01864c35841739c55aeba9700657627b7",
+          "observed_text": "GPL-3.0"
+        },
+        {
+          "path": "pkg/debian/copyright",
+          "blob_sha": "f6d8d93334b56ae60c0a273bf3896898e07412ee",
+          "observed_text": "Debian copyright-format notice; Files: * declares GPL-3.0-or-later",
+          "content_inspection": "Debian copyright-format 1.0; upstream-Name lkm, upstream contact/source GitLab OSPF1896/lkm; Files: * declares GPL-3.0-or-later and 2025 lkm contributors."
+        }
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit"
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-over-the-air",
+      "repository_id": 1251945555,
+      "pinned_commit": "a83055d5773b3762058714ea9a6979293cf434bf",
+      "root_license_path": null,
+      "root_license_blob_sha": null,
+      "observed_text": "not_found_at_root",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": []
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-pivot",
+      "repository_id": 1252585574,
+      "pinned_commit": "7c76689c48d3849d925a0e6a9416838984e3fd3c",
+      "root_license_path": null,
+      "root_license_blob_sha": null,
+      "observed_text": "not_found_at_root",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": []
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-powerwash",
+      "repository_id": 1196660629,
+      "pinned_commit": "0d6e638ae480b0aaa506797af4e0a29d4400e8a4",
+      "root_license_path": "LICENSE",
+      "root_license_blob_sha": "f58fc4d974c5bf394cc7d987f6607e92f3a9f192",
+      "observed_text": "GPL-3.0",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": [
+        {
+          "path": "LICENSE",
+          "blob_sha": "f58fc4d974c5bf394cc7d987f6607e92f3a9f192",
+          "observed_text": "GPL-3.0"
+        }
+      ]
+    },
+    {
+      "repository": "Interested-Deving-1896/penguins-recovery",
+      "repository_id": 1166696311,
+      "pinned_commit": "4c61520a5fb593e8e5c69adfb789849f51bb7fff",
+      "root_license_path": "LICENSE",
+      "root_license_blob_sha": "cd9b89370812973ee8db343f24fd011ade905d85",
+      "observed_text": "GPL-3.0",
+      "recursive_tree_truncated": false,
+      "license_notice_candidates": [
+        {
+          "path": "LICENSE",
+          "blob_sha": "cd9b89370812973ee8db343f24fd011ade905d85",
+          "observed_text": "GPL-3.0",
+          "content_inspection": "Full GNU GPL version 3 text at repository root."
+        },
+        {
+          "path": "builders/debian/LICENSE",
+          "blob_sha": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+          "observed_text": "GPL-3.0 license text",
+          "content_inspection": "GNU GPL version 3 text in Debian builder subtree."
+        },
+        {
+          "path": "builders/rescatux/COPYING",
+          "blob_sha": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+          "observed_text": "GPL-3.0 license text",
+          "content_inspection": "GNU GPL version 3 text in Rescatux subtree."
+        },
+        {
+          "path": "builders/uki/LICENSE",
+          "blob_sha": "4153cd377537ff81e00f8a6453dc278600f4ef2b",
+          "observed_text": "EUPL-1.2 license text",
+          "content_inspection": "Full European Union Public Licence v1.2 text; separate license family."
+        },
+        {
+          "path": "gui/base/LICENSES/CC0-1.0.txt",
+          "blob_sha": "0e259d42c996742e9e3cba14c677129b2c1b6311",
+          "observed_text": "CC0-1.0 license text",
+          "content_inspection": "Creative Commons CC0 1.0 Universal legal code."
+        },
+        {
+          "path": "gui/base/LICENSES/GPL-2.0-or-later.txt",
+          "blob_sha": "3b6070fcd0c53e0e40d54f61cbe4e0e95b23a431",
+          "observed_text": "GPL-2.0-or-later license text",
+          "content_inspection": "GNU GPL version 2 text with later-version option."
+        },
+        {
+          "path": "gui/base/LICENSES/LGPL-2.0-or-later.txt",
+          "blob_sha": "ec9eedc542140aa47722bd613f727cede093772d",
+          "observed_text": "LGPL-2.0-or-later license text",
+          "content_inspection": "GNU Library/Lesser GPL version 2 text with later-version option."
+        },
+        {
+          "path": "gui/base/LICENSES/MIT.txt",
+          "blob_sha": "f0fd20ab686a820762785ae45a295795f0be1f3f",
+          "observed_text": "MIT template with unresolved year and copyright-holder placeholders",
+          "content_inspection": "MIT template contains unresolved <year> and <copyright holders> placeholders; not a completed attribution notice."
+        },
+        {
+          "path": "recovery-manager/LICENSE",
+          "blob_sha": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+          "observed_text": "GPL-3.0 license text",
+          "content_inspection": "GNU GPL version 3 text."
+        },
+        {
+          "path": "tools/rescapp/COPYING",
+          "blob_sha": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+          "observed_text": "GPL-3.0 license text",
+          "content_inspection": "GNU GPL version 3 text."
+        }
+      ],
+      "content_inspection_status": "text_inspected_at_exact_pinned_commit"
+    }
+  ]
+}

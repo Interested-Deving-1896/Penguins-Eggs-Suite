@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "contract": "docs/GENERATION-BACKEND-CONTRACT.md",
+  "contract_version": "v1",
+  "default_backend": null,
+  "selection_policy": "explicit",
+  "backends": [
+    {
+      "id": "next",
+      "generation": "next",
+      "display_name": "Penguins-Eggs Next Generation",
+      "source_repository": "Interested-Deving-1896/oa-tools",
+      "source_ref": "main",
+      "source_commit": "665afd89b7d77f2c8033654a0ff2a54ddf9005a0",
+      "mount_path": "products/generations/next",
+      "role": "forward-development",
+      "status": "planned",
+      "independent_lifecycle": true
+    },
+    {
+      "id": "legacy",
+      "generation": "legacy",
+      "display_name": "Penguins-Eggs Legacy Generation",
+      "source_repository": "Interested-Deving-1896/penguins-eggs",
+      "source_ref": "all-features",
+      "source_commit": "6dec057e70b5069e60e3d8330824e9040a773a75",
+      "mount_path": "products/generations/legacy",
+      "role": "maintained-legacy",
+      "status": "planned",
+      "independent_lifecycle": true
+    }
+  ],
+  "constraints": [
+    "Neither backend depends on the other.",
+    "Backend selection is explicit; no silent fallback is permitted.",
+    "Source histories, licenses, notices, dependencies and release lifecycles remain independent.",
+    "A global default is unset until a separately reviewed compatibility policy establishes one."
+  ]
+}

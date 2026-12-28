@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "contract_version": "v1",
+  "discovery_policy": "evidence-required",
+  "backends": [
+    {
+      "id": "next",
+      "source_repository": "Interested-Deving-1896/oa-tools",
+      "source_revision": "665afd89b7d77f2c8033654a0ff2a54ddf9005a0",
+      "inventory_status": "unverified",
+      "capabilities": []
+    },
+    {
+      "id": "legacy",
+      "source_repository": "Interested-Deving-1896/penguins-eggs",
+      "source_revision": "6dec057e70b5069e60e3d8330824e9040a773a75",
+      "inventory_status": "unverified",
+      "capabilities": []
+    }
+  ],
+  "constraints": [
+    "Capability claims require evidence tied to the exact registered source revision.",
+    "Empty inventories mean unknown, not unsupported.",
+    "Capability discovery is read-only and never imports or executes backend adapters.",
+    "Partial or unsupported mappings require explicit evidence and review."
+  ]
+}

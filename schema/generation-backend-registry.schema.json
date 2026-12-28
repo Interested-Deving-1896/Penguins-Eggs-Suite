@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/Penguins-Eggs-Suite/blob/main/schema/generation-backend-registry.schema.json",
+  "title": "Penguins-Eggs-Suite Generation Backend Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract",
+    "contract_version",
+    "default_backend",
+    "selection_policy",
+    "backends",
+    "constraints"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "contract": {
+      "type": "string",
+      "const": "docs/GENERATION-BACKEND-CONTRACT.md"
+    },
+    "contract_version": {
+      "type": "string",
+      "pattern": "^v[1-9][0-9]*$"
+    },
+    "default_backend": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z][a-z0-9-]{0,31}$"
+    },
+    "selection_policy": {
+      "enum": [
+        "explicit",
+        "user-preference",
+        "policy-default"
+      ]
+    },
+    "backends": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "generation",
+          "display_name",
+          "source_repository",
+          "source_ref",
+          "source_commit",
+          "mount_path",
+          "role",
+          "status",
+          "independent_lifecycle"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}$"
+          },
+          "generation": {
+            "enum": [
+              "next",
+              "legacy"
+            ]
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_repository": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_commit": {
+            "type": "string",
+            "pattern": "^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$"
+          },
+          "mount_path": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+$"
+          },
+          "role": {
+            "enum": [
+              "forward-development",
+              "maintained-legacy"
+            ]
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "imported",
+              "adapter-ready",
+              "supported",
+              "deprecated"
+            ]
+          },
+          "independent_lifecycle": {
+            "const": true
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "$comment": "A default backend, if configured, must match one registered backend ID. The runtime registry loader must enforce this cross-field constraint."
+}
