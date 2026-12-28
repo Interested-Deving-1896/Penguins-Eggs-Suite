@@ -1,6 +1,7 @@
 import json
 import sys
 import unittest
+from copy import deepcopy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +50,23 @@ class MetadataOnlyAdapterTests(unittest.TestCase):
         self.assertEqual("unverified", result["inventory_status"])
         self.assertEqual([], result["capabilities"])
         self.assertFalse(result["execution_available"])
+
+    def test_returned_capability_data_cannot_mutate_adapter_snapshot(self):
+        adapter = self.adapter("legacy")
+        first = adapter.capabilities()
+        first["capabilities"].append({"id": "caller-injected"})
+        second = adapter.capabilities()
+        self.assertEqual([], second["capabilities"])
+
+    def test_input_registry_and_catalog_mutation_cannot_change_validated_snapshot(self):
+        registry = deepcopy(self.registry)
+        catalog = deepcopy(self.catalog)
+        adapter = MetadataOnlyBackendAdapter(registry, catalog, "next")
+        expected = adapter.describe()
+        registry["backends"][0]["display_name"] = "caller-mutated"
+        catalog["backends"][0]["capabilities"].append({"id": "caller-injected"})
+        self.assertEqual(expected, adapter.describe())
+        self.assertEqual([], adapter.capabilities()["capabilities"])
 
     def test_environment_validation_never_claims_host_verified(self):
         result = self.adapter().validate_environment({"profile": "test"})

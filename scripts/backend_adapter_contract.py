@@ -5,6 +5,7 @@ It provides safe discovery and dry-run planning while runtime adapters are absen
 """
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import Any, Protocol
 
 from backend_registry import RegistryError, resolve_backend
@@ -51,11 +52,15 @@ class MetadataOnlyBackendAdapter:
         capability_catalog: dict[str, Any],
         backend_id: str,
     ) -> None:
-        self._registry = registry
-        self._capability_catalog = capability_catalog
+        # Take validated snapshots: callers must not be able to change the
+        # adapter's identity or capability evidence after construction.
+        self._registry = deepcopy(registry)
+        self._capability_catalog = deepcopy(capability_catalog)
         try:
-            self._backend = resolve_backend(registry, backend_id)
-            self._capabilities = get_backend_capabilities(capability_catalog, backend_id)
+            self._backend = resolve_backend(self._registry, backend_id)
+            self._capabilities = get_backend_capabilities(
+                self._capability_catalog, backend_id
+            )
         except (RegistryError, CapabilityError) as exc:
             raise AdapterError(str(exc)) from exc
         if self._capabilities["source_repository"] != self._backend["source_repository"]:
@@ -77,7 +82,7 @@ class MetadataOnlyBackendAdapter:
 
     def capabilities(self) -> dict[str, Any]:
         return {
-            **self._capabilities,
+            **deepcopy(self._capabilities),
             "adapter_mode": "metadata-only",
             "execution_available": False,
         }
