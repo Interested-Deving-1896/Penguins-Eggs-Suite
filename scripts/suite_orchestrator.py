@@ -41,6 +41,21 @@ class AdapterLike(Protocol):
 AdapterFactory = Callable[[], AdapterLike]
 
 
+def _strict_json_equal(left: Any, right: Any) -> bool:
+    """Compare JSON-shaped values without Python's bool/int equality coercion."""
+    if type(left) is not type(right):
+        return False
+    if type(left) is dict:
+        return left.keys() == right.keys() and all(
+            _strict_json_equal(left[key], right[key]) for key in left
+        )
+    if type(left) is list:
+        return len(left) == len(right) and all(
+            _strict_json_equal(a, b) for a, b in zip(left, right)
+        )
+    return left == right
+
+
 class SuiteOrchestrator:
     """Resolve one backend and create a dry-run plan through its injected adapter."""
 
@@ -143,6 +158,14 @@ class SuiteOrchestrator:
             ) from exc
         if not isinstance(plan, dict):
             raise PlanContractViolation("adapter plan must be an object")
+        required_plan_fields = {
+            "contract_version", "backend_id", "source_repository", "source_revision",
+            "operation_id", "operation", "parameters", "environment_profile", "plan_id",
+            "status", "capability_status", "review_required", "dry_run",
+            "execution_allowed", "side_effects", "warnings",
+        }
+        if plan.keys() != required_plan_fields:
+            raise PlanContractViolation("adapter plan fields do not match the canonical plan envelope")
         requested_parameters = validated_request["parameters"]
         if (
             plan.get("backend_id") != backend["id"]
@@ -153,7 +176,7 @@ class SuiteOrchestrator:
         if (
             plan.get("operation_id") != operation_id
             or plan.get("operation") != operation
-            or plan.get("parameters") != requested_parameters
+            or not _strict_json_equal(plan.get("parameters"), requested_parameters)
             or plan.get("environment_profile") != environment_profile
         ):
             raise PlanContractViolation("adapter plan request does not match the orchestration request")
@@ -167,7 +190,10 @@ class SuiteOrchestrator:
         required_contract_fields = (
             "status", "capability_status", "review_required", "side_effects", "warnings",
         )
-        if any(plan.get(key) != validated_request.get(key) for key in required_contract_fields):
+        if any(
+            not _strict_json_equal(plan.get(key), validated_request.get(key))
+            for key in required_contract_fields
+        ):
             raise PlanContractViolation("adapter plan safety metadata does not match the canonical planner")
         if plan.get("dry_run") is not True or plan.get("execution_allowed") is not False:
             raise PlanContractViolation("adapter plans must be dry-run and non-executable")
