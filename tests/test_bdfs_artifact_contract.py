@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from backend_registry import load_registry
-from bdfs_artifact_contract import ArtifactRecordError, validate_bdfs_artifact_record
+from bdfs_artifact_contract import (\n    ArtifactRecordError,\n    validate_bdfs_artifact_record,\n    validate_bdfs_verifier_result,\n)
 
 
 def fixture_record():
@@ -167,6 +167,74 @@ class BDFSArtifactContractTests(unittest.TestCase):
         record["source"]["revision"] = "b" * 40
         with self.assertRaisesRegex(ArtifactRecordError, "source revision"):
             validate_bdfs_artifact_record(record, self.registry)
+
+
+    def verifier_result(self, record=None):
+        record = record or fixture_record()
+        return {
+            "result": "verified",
+            "artifact_id": record["artifact_id"],
+            "path": record["path"],
+            "size_bytes": record["size_bytes"],
+            "sha256": record["sha256"],
+            "read_only": True,
+            "writes_performed": False,
+        }
+
+    def test_matching_verifier_result_is_consistent_but_untrusted(self):
+        record = fixture_record()
+        result = validate_bdfs_verifier_result(
+            record, self.verifier_result(record), self.registry
+        )
+        self.assertEqual("claim-consistent", result["result"])
+        self.assertEqual("unverified", result["assessment"])
+        self.assertFalse(result["verifier_claim_authenticated"])
+        self.assertFalse(result["byte_integrity_verified"])
+        self.assertFalse(result["provenance_authenticated"])
+        self.assertFalse(result["execution_allowed"])
+        self.assertFalse(result["writes_performed"])
+
+    def test_verifier_result_must_match_artifact_identity_and_bytes(self):
+        for field, value in (
+            ("artifact_id", "different-artifact"),
+            ("path", "/srv/other.iso"),
+            ("size_bytes", 1235),
+            ("sha256", "b" * 64),
+        ):
+            record = fixture_record()
+            result = self.verifier_result(record)
+            result[field] = value
+            with self.subTest(field=field), self.assertRaises(ArtifactRecordError):
+                validate_bdfs_verifier_result(record, result, self.registry)
+
+    def test_verifier_result_requires_exact_strict_fields(self):
+        record = fixture_record()
+        result = self.verifier_result(record)
+        result["signature_valid"] = True
+        with self.assertRaisesRegex(ArtifactRecordError, "strict result contract"):
+            validate_bdfs_verifier_result(record, result, self.registry)
+
+    def test_verifier_result_requires_read_only_no_write_claims(self):
+        for field, value in (("read_only", False), ("writes_performed", True)):
+            record = fixture_record()
+            result = self.verifier_result(record)
+            result[field] = value
+            with self.subTest(field=field), self.assertRaises(ArtifactRecordError):
+                validate_bdfs_verifier_result(record, result, self.registry)
+
+    def test_verifier_result_must_explicitly_claim_verified(self):
+        record = fixture_record()
+        result = self.verifier_result(record)
+        result["result"] = "rejected"
+        with self.assertRaisesRegex(ArtifactRecordError, "result=verified"):
+            validate_bdfs_verifier_result(record, result, self.registry)
+
+    def test_verifier_result_boolean_size_is_rejected(self):
+        record = fixture_record()
+        result = self.verifier_result(record)
+        result["size_bytes"] = True
+        with self.assertRaisesRegex(ArtifactRecordError, "size_bytes"):
+            validate_bdfs_verifier_result(record, result, self.registry)
 
     def test_input_is_not_mutated(self):
         record = fixture_record()
