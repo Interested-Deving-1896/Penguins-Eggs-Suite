@@ -42,6 +42,23 @@ read-only verifier remains the authority for comparing a record's declared
 size and digest with the bytes at the record path. Even that digest check does
 not prove authenticity, bootability, safety, or deployment readiness.
 
+
+## Verifier-result handoff
+
+The Suite also exposes `validate_bdfs_verifier_result(record, result, registry)`
+to check a caller-supplied BDFS verifier result against the artifact record. It
+requires the exact result fields emitted by BDFS and compares the artifact ID,
+path, byte size, and SHA-256. It rejects mismatches, unexpected fields, and
+results that do not explicitly declare a read-only, no-write verification.
+
+A successful comparison returns `claim-consistent`, not `verified`. The
+result is still untrusted: Suite does not execute BDFS, authenticate the
+result's origin, or independently read/re-hash the artifact. The output
+therefore keeps `assessment: unverified`,
+`verifier_claim_authenticated: false`, and
+`byte_integrity_verified: false`. This catches handoff mismatches without
+turning a caller-supplied JSON object into proof.
+
 ## Tests
 
 The fixture suite checks next/legacy immutable pin binding, stale revision and
