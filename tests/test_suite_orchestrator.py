@@ -8,6 +8,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from backend_registry import load_registry
 from backend_adapter_contract import ExecutionUnavailable
+from operation_planner import create_operation_plan
+REGISTRY_FOR_TESTS = load_registry(ROOT / "config" / "generation-backends.json")
 from suite_orchestrator import (
     BackendIdentityMismatch,
     BackendUnavailable,
@@ -41,26 +43,17 @@ class FakeAdapter:
         self.calls += 1
         if self.fail_plan:
             raise RuntimeError("fake planning failure")
-        return {
-            "backend_id": self.backend["id"],
-            "source_repository": self.backend["source_repository"],
-            "source_revision": self.backend["source_commit"],
-            "operation_id": operation_id,
-            "operation": operation,
-            "parameters": deepcopy(parameters or {}),
-            "environment_profile": environment_profile,
-            "plan_id": "sha256:deterministic-test",
-            "status": "planned",
-            "capability_status": "unverified",
-            "review_required": True,
-            "dry_run": True,
-            "execution_allowed": self.executable,
-            "side_effects": "not-assessed",
-            "warnings": [
-                "No adapter capability evidence has been evaluated.",
-                "This plan is a proposal only; execution and authorization are not implemented.",
-            ],
-        }
+        plan = create_operation_plan(
+            REGISTRY_FOR_TESTS,
+            backend_id=self.backend["id"],
+            operation_id=operation_id,
+            operation=operation,
+            parameters=parameters,
+            environment_profile=environment_profile,
+        )
+        if self.executable:
+            plan["execution_allowed"] = True
+        return plan
 
 
 class SuiteOrchestratorTests(unittest.TestCase):
@@ -298,6 +291,78 @@ class SuiteOrchestratorTests(unittest.TestCase):
                 backend_id="next", operation_id="test-wrong-plan-identity", operation="build"
             )
 
+
+    def test_adapter_cannot_add_uncommitted_plan_fields(self):
+        class ExtendedPlanAdapter(FakeAdapter):
+            def plan(self, **kwargs):
+                result = super().plan(**kwargs)
+                result["execution_command"] = "unreviewed-command"
+                return result
+
+        adapter = ExtendedPlanAdapter(self.backends["next"])
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        with self.assertRaisesRegex(PlanContractViolation, "fields do not match"):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-extra-plan-field", operation="build"
+            )
+
+    def test_adapter_cannot_change_json_scalar_types_under_python_equality(self):
+        class CoercedParameterAdapter(FakeAdapter):
+            def plan(self, **kwargs):
+                result = super().plan(**kwargs)
+                result["parameters"]["enabled"] = True
+                return result
+
+        adapter = CoercedParameterAdapter(self.backends["next"])
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        with self.assertRaises(PlanContractViolation):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-strict-json-equality",
+                operation="build", parameters={"enabled": 1},
+            )
+
+    def test_adapter_cannot_change_safety_metadata_json_scalar_types(self):
+        class CoercedSafetyMetadataAdapter(FakeAdapter):
+            def plan(self, **kwargs):
+                result = super().plan(**kwargs)
+                result["review_required"] = 1
+                return result
+
+        adapter = CoercedSafetyMetadataAdapter(self.backends["next"])
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        with self.assertRaises(PlanContractViolation):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-strict-safety-metadata",
+                operation="build",
+            )
+
+    def test_adapter_cannot_replace_canonical_plan_digest(self):
+        class TamperedDigestAdapter(FakeAdapter):
+            def plan(self, **kwargs):
+                result = super().plan(**kwargs)
+                result["plan_id"] = "sha256:" + "0" * 64
+                return result
+
+        adapter = TamperedDigestAdapter(self.backends["next"])
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        with self.assertRaisesRegex(PlanContractViolation, "digest or contract version"):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-tampered-digest", operation="build"
+            )
+
+    def test_adapter_cannot_replace_contract_version(self):
+        class TamperedVersionAdapter(FakeAdapter):
+            def plan(self, **kwargs):
+                result = super().plan(**kwargs)
+                result["contract_version"] = "v999"
+                return result
+
+        adapter = TamperedVersionAdapter(self.backends["next"])
+        orchestrator = self.orchestrator({"next": lambda: adapter})
+        with self.assertRaisesRegex(PlanContractViolation, "digest or contract version"):
+            orchestrator.plan(
+                backend_id="next", operation_id="test-tampered-version", operation="build"
+            )
 
     def test_adapter_cannot_downgrade_safety_metadata(self):
         class UnsafeMetadataAdapter(FakeAdapter):
