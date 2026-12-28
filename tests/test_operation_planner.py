@@ -67,5 +67,38 @@ class OperationPlannerTests(unittest.TestCase):
         self.assertIn("No adapter capability evidence", plan["warnings"][0])
 
 
+    def test_plan_parameters_are_an_isolated_snapshot(self):
+        parameters = {"nested": {"items": ["one", "two"]}}
+        plan = self.plan(parameters=parameters)
+        expected = copy.deepcopy(plan["parameters"])
+        parameters["nested"]["items"].append("mutated")
+        self.assertEqual(expected, plan["parameters"])
+        self.assertEqual(
+            plan["plan_id"],
+            self.plan(parameters={"nested": {"items": ["one", "two"]}})["plan_id"],
+        )
+
+    def test_non_json_python_container_types_are_rejected(self):
+        with self.assertRaisesRegex(PlanningError, "not a JSON type"):
+            self.plan(parameters={"items": ("tuple", "is-not-json")})
+
+    def test_non_string_object_keys_are_rejected(self):
+        with self.assertRaisesRegex(PlanningError, "keys must be strings"):
+            self.plan(parameters={"nested": {1: "coerced-by-json-is-not-allowed"}})
+
+    def test_nested_non_finite_numbers_are_rejected(self):
+        with self.assertRaisesRegex(PlanningError, "finite JSON numbers"):
+            self.plan(parameters={"nested": [float("inf")]})
+
+    def test_plan_id_matches_the_returned_parameter_snapshot(self):
+        parameters = {"nested": {"value": 1}}
+        plan = self.plan(parameters=parameters)
+        parameters["nested"]["value"] = 2
+        self.assertEqual(
+            plan["plan_id"],
+            self.plan(parameters={"nested": {"value": 1}})["plan_id"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
