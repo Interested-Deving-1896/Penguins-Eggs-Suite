@@ -7,7 +7,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from backend_registry import load_registry
-from bdfs_artifact_contract import (\n    ArtifactRecordError,\n    validate_bdfs_artifact_record,\n    validate_bdfs_verifier_result,\n)
+from bdfs_artifact_contract import (
+    ArtifactRecordError,
+    validate_bdfs_artifact_record,
+    validate_bdfs_verifier_result,
+)
 
 
 def fixture_record():
