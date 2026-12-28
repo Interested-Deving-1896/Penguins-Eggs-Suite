@@ -180,3 +180,57 @@ def validate_bdfs_artifact_record(
             "Metadata validity does not establish bootability or backend qualification.",
         ],
     }
+
+
+_VERIFIER_RESULT_FIELDS = {
+    "result", "artifact_id", "path", "size_bytes", "sha256",
+    "read_only", "writes_performed",
+}
+
+
+def validate_bdfs_verifier_result(
+    record: Any, verifier_result: Any, registry: dict[str, Any]
+) -> dict[str, Any]:
+    """Check a caller-supplied BDFS verifier result against its artifact record.
+
+    This is a consistency check only. Suite does not execute BDFS, authenticate
+    the result's origin, or independently recompute the artifact digest.
+    """
+    validate_bdfs_artifact_record(record, registry)
+    if not isinstance(verifier_result, dict):
+        raise ArtifactRecordError("BDFS verifier result must be an object")
+    if set(verifier_result) != _VERIFIER_RESULT_FIELDS:
+        raise ArtifactRecordError("BDFS verifier result fields do not match the strict result contract")
+    if verifier_result["result"] != "verified":
+        raise ArtifactRecordError("BDFS verifier result must declare result=verified")
+    if verifier_result["artifact_id"] != record["artifact_id"]:
+        raise ArtifactRecordError("BDFS verifier result artifact_id does not match the artifact record")
+    if verifier_result["path"] != record["path"]:
+        raise ArtifactRecordError("BDFS verifier result path does not match the artifact record")
+    result_size = verifier_result["size_bytes"]
+    if (isinstance(result_size, bool) or not isinstance(result_size, int)
+            or result_size != record["size_bytes"]):
+        raise ArtifactRecordError("BDFS verifier result size_bytes does not match the artifact record")
+    if verifier_result["sha256"] != record["sha256"]:
+        raise ArtifactRecordError("BDFS verifier result sha256 does not match the artifact record")
+    if verifier_result["read_only"] is not True:
+        raise ArtifactRecordError("BDFS verifier result must declare read_only=true")
+    if verifier_result["writes_performed"] is not False:
+        raise ArtifactRecordError("BDFS verifier result must declare writes_performed=false")
+
+    return {
+        "result": "claim-consistent",
+        "assessment": "unverified",
+        "artifact_id": record["artifact_id"],
+        "verifier_claim": "verified",
+        "verifier_claim_authenticated": False,
+        "byte_integrity_verified": False,
+        "provenance_authenticated": False,
+        "execution_allowed": False,
+        "writes_performed": False,
+        "limitations": [
+            "The verifier result was caller-supplied and its origin was not authenticated.",
+            "The Suite did not execute the BDFS verifier or independently read artifact bytes.",
+            "A consistent verifier claim does not establish provenance, bootability, or release readiness.",
+        ],
+    }
