@@ -64,5 +64,7 @@ turning a caller-supplied JSON object into proof.
 The fixture suite checks next/legacy immutable pin binding, stale revision and
 generation rejection, strict fields, read-only declaration, canonical path
 metadata, digest syntax, validation-claim non-promotion, and input immutability.
-Tests use synthetic records only; they do not access an artifact path or invoke
-the BDFS verifier.
+It also checks exact verifier-result fields, artifact identity/byte-metadata
+matching, strict read-only/no-write claims, and rejection of mismatched or
+augmented result objects. Tests use synthetic records only; they do not access
+an artifact path or invoke the BDFS verifier.
