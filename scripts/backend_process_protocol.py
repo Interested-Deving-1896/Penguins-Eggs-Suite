@@ -59,20 +59,22 @@ def _require_object(value: Any, path: str, required: set[str], optional: set[str
 
 
 def _identity(backend: Any) -> dict[str, str]:
-    data = _require_object(
-        backend, "backend",
-        {"id", "source_repository", "source_commit"},
-    )
-    if type(data["id"]) is not str or not _BACKEND_ID.fullmatch(data["id"]):
+    if type(backend) is not dict:
+        raise ProtocolError("backend must be an object")
+    required = {"id", "source_repository", "source_commit"}
+    missing = required - set(backend)
+    if missing:
+        raise ProtocolError(f"backend is missing identity fields: {', '.join(sorted(missing))}")
+    if type(backend["id"]) is not str or not _BACKEND_ID.fullmatch(backend["id"]):
         raise ProtocolError("backend.id is invalid")
-    if type(data["source_repository"]) is not str or not _REPOSITORY.fullmatch(data["source_repository"]):
+    if type(backend["source_repository"]) is not str or not _REPOSITORY.fullmatch(backend["source_repository"]):
         raise ProtocolError("backend.source_repository must be owner/name")
-    if type(data["source_commit"]) is not str or not _REVISION.fullmatch(data["source_commit"]):
+    if type(backend["source_commit"]) is not str or not _REVISION.fullmatch(backend["source_commit"]):
         raise ProtocolError("backend.source_commit must be a full lowercase immutable revision")
     return {
-        "backend_id": data["id"],
-        "source_repository": data["source_repository"],
-        "source_revision": data["source_commit"],
+        "backend_id": backend["id"],
+        "source_repository": backend["source_repository"],
+        "source_revision": backend["source_commit"],
     }
 
 
