@@ -69,7 +69,7 @@ class BackendProcessSupervisorTests(unittest.TestCase):
         with self.assertRaises(SupervisorError):
             run_read_only_probe(backend, bad, allowed_policies={backend["id"]: bad}, request_id="fixture-2")
 
-    def test_rejects_unapproved_environment(self):
+    def test_rejects_policy_not_in_exact_allowlist(self):\n        backend = self.backends["next"]\n        approved = self.policy(backend)\n        altered = self.policy(backend, argv=("--unapproved",))\n        with self.assertRaises(SupervisorError):\n            run_read_only_probe(\n                backend, altered, allowed_policies={backend["id"]: approved},\n                request_id="fixture-allowlist",\n            )\n\n    def test_rejects_unapproved_environment(self):
         backend = self.backends["next"]
         bad = self.policy(backend, environment=(("PATH", "/bin"),))
         with self.assertRaises(SupervisorError):
