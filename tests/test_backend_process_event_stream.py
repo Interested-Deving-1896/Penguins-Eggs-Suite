@@ -51,6 +51,17 @@ class BackendProcessEventStreamTests(unittest.TestCase):
         with self.assertRaises(ProtocolError):
             self.validator.accept(self.event(2, "started"))
 
+    def test_request_identity_is_snapshotted(self):
+        original_event = self.event(1, "started")
+        self.request["request_id"] = "retargeted-request"
+        self.validator.accept(original_event)
+        with self.assertRaises(ProtocolError):
+            self.validator.accept(self.event(2, "progress"))
+
+    def test_rejects_incomplete_request_identity(self):
+        with self.assertRaises(ProtocolError):
+            EventStreamValidator({"protocol_version": "v1", "request_id": "missing-fields"})
+
 
 if __name__ == "__main__":
     unittest.main()
