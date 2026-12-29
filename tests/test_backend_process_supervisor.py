@@ -95,6 +95,17 @@ class BackendProcessSupervisorTests(unittest.TestCase):
                 limits=SupervisorLimits(timeout_seconds=3, stdout_bytes=128, stderr_bytes=128),
             )
 
+    def test_bounds_and_discards_stderr(self):
+        self.executable.write_text(f"#!{sys.executable}\nimport sys; sys.stderr.write('x' * 200000)\n")
+        self.executable.chmod(0o700)
+        backend = self.backends["next"]
+        with self.assertRaises(SupervisorError):
+            run_read_only_probe(
+                backend, self.policy(backend), allowed_policies={backend["id"]: self.policy(backend)},
+                request_id="fixture-stderr",
+                limits=SupervisorLimits(timeout_seconds=3, stdout_bytes=128, stderr_bytes=128),
+            )
+
     def test_timeout_kills_fixture(self):
         self.executable.write_text(f"#!{sys.executable}\nimport time; time.sleep(10)\n")
         self.executable.chmod(0o700)
