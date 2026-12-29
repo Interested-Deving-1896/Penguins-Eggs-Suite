@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import tempfile
@@ -50,6 +51,7 @@ class BackendProcessSupervisorTests(unittest.TestCase):
             "source_repository": backend["source_repository"],
             "source_revision": backend["source_commit"],
             "executable": str(self.executable),
+            "executable_sha256": hashlib.sha256(self.executable.read_bytes()).hexdigest(),
             "working_directory": str(self.cwd),
         }
         values.update(kwargs)
@@ -62,6 +64,18 @@ class BackendProcessSupervisorTests(unittest.TestCase):
         )
         self.assertEqual("ok", result["status"])
         self.assertTrue(result["result"]["fixture"])
+
+    def test_rejects_executable_artifact_hash_mismatch(self):
+        backend = self.backends["next"]
+        bad = self.policy(backend, executable_sha256="0" * 64)
+        with self.assertRaises(SupervisorError):
+            run_read_only_probe(backend, bad, allowed_policies={backend["id"]: bad}, request_id="fixture-hash")
+
+    def test_rejects_malformed_executable_artifact_hash(self):
+        backend = self.backends["next"]
+        bad = self.policy(backend, executable_sha256="not-a-sha256")
+        with self.assertRaises(SupervisorError):
+            run_read_only_probe(backend, bad, allowed_policies={backend["id"]: bad}, request_id="fixture-hash-format")
 
     def test_rejects_identity_drift_before_launch(self):
         backend = self.backends["next"]
