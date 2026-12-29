@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -119,6 +120,38 @@ class BackendProcessSupervisorTests(unittest.TestCase):
                 request_id="fixture-stderr",
                 limits=SupervisorLimits(timeout_seconds=3, stdout_bytes=128, stderr_bytes=128),
             )
+
+    def test_successful_leader_exit_kills_background_descendants(self):
+        marker = self.root / "descendant-survived"
+        self.executable.write_text(
+            f"#!{sys.executable}\n"
+            "import json, os, sys, time\n"
+            "request = json.loads(sys.stdin.readline())\n"
+            "pid = os.fork()\n"
+            "if pid == 0:\n"
+            "    for fd in (0, 1, 2):\n"
+            "        os.close(fd)\n"
+            "    time.sleep(0.4)\n"
+            f"    open({str(marker)!r}, 'w').write('survived')\n"
+            "    os._exit(0)\n"
+            "response = {"
+            "'protocol_version':'v1', 'request_id':request['request_id'], "
+            "'backend_id':request['backend_id'], "
+            "'source_repository':request['source_repository'], "
+            "'source_revision':request['source_revision'], "
+            "'status':'ok', 'result':{'fixture':True}, 'error':None}\n"
+            "sys.stdout.write(json.dumps(response) + '\\n')\n"
+        )
+        self.executable.chmod(0o700)
+        backend = self.backends["next"]
+        policy = self.policy(backend)
+        result = run_read_only_probe(
+            backend, policy, allowed_policies={backend["id"]: policy},
+            request_id="fixture-descendant", limits=SupervisorLimits(timeout_seconds=2),
+        )
+        self.assertEqual("ok", result["status"])
+        time.sleep(0.6)
+        self.assertFalse(marker.exists(), "a background descendant survived successful probe completion")
 
     def test_timeout_kills_fixture(self):
         self.executable.write_text(f"#!{sys.executable}\nimport time; time.sleep(10)\n")
