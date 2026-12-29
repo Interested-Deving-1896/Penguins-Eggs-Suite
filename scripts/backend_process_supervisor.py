@@ -212,6 +212,11 @@ def run_read_only_probe(
         return_code = process.wait(timeout=remaining)
         if return_code != 0:
             raise SupervisorError("probe exited unsuccessfully")
+        # The leader may exit successfully while a forked descendant closes all
+        # inherited pipes and keeps running in this session. Retire the entire
+        # process group before accepting the response so the probe cannot leave
+        # background work behind after an apparently successful completion.
+        _kill_group(process)
     except (OSError, subprocess.TimeoutExpired) as exc:
         _kill_group(process)
         raise SupervisorError("probe I/O or shutdown failed") from exc
