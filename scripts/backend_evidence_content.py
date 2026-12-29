@@ -17,6 +17,7 @@ from typing import Any
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _REVISION = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
+_EVIDENCE_ID = re.compile(r"^[a-z0-9][a-z0-9._-]{2,95}$")
 _MAX_EVIDENCE_BYTES = 64 * 1024 * 1024
 
 
@@ -89,6 +90,9 @@ def verify_evidence_content(envelope: Any, registry: dict[str, Any], evidence_ro
         raise EvidenceContentError("evidence envelope fields do not match the v1 contract")
     if envelope["schema_version"] != "1.0" or envelope["assessment"] != "unverified":
         raise EvidenceContentError("unsupported schema or assessment; intake must remain unverified")
+    evidence_id = envelope["evidence_id"]
+    if not isinstance(evidence_id, str) or not _EVIDENCE_ID.fullmatch(evidence_id):
+        raise EvidenceContentError("evidence_id has an invalid format")
     if not isinstance(registry, dict) or not isinstance(registry.get("backends"), list):
         raise EvidenceContentError("registry is malformed")
     matches = [item for item in registry["backends"] if isinstance(item, dict)
@@ -101,8 +105,29 @@ def verify_evidence_content(envelope: Any, registry: dict[str, Any], evidence_ro
             or revision != backend.get("source_commit")
             or not isinstance(revision, str) or not _REVISION.fullmatch(revision)):
         raise EvidenceContentError("evidence source identity does not match the immutable registry pin")
-    if envelope["scope"] not in {"source-audit", "fixture-test", "ci-validation", "isolated-runtime"}:
+    if not isinstance(envelope["scope"], str) or envelope["scope"] not in {
+        "source-audit", "fixture-test", "ci-validation", "isolated-runtime"
+    }:
         raise EvidenceContentError("unsupported evidence scope")
+    test_runs = envelope["test_runs"]
+    if not isinstance(test_runs, list):
+        raise EvidenceContentError("test_runs must be an array")
+    for index, run in enumerate(test_runs):
+        if not isinstance(run, dict) or set(run) != {
+            "provider", "repository", "run_id", "run_url", "head_sha"
+        }:
+            raise EvidenceContentError(f"test_runs[{index}] has an invalid shape")
+        run_id = run["run_id"]
+        if (run["provider"] != "github-actions"
+                or run["repository"] != backend["source_repository"]
+                or not isinstance(run_id, int) or isinstance(run_id, bool) or run_id <= 0
+                or run["run_url"] != f"https://github.com/{backend['source_repository']}/actions/runs/{run_id}"
+                or run["head_sha"] != revision):
+            raise EvidenceContentError(f"test_runs[{index}] does not match the pinned source identity")
+    limitations = envelope["limitations"]
+    if (not isinstance(limitations, list) or not limitations
+            or any(not isinstance(value, str) or not value.strip() for value in limitations)):
+        raise EvidenceContentError("limitations must be a non-empty array of non-empty strings")
     items = envelope["evidence"]
     if not isinstance(items, list) or not items:
         raise EvidenceContentError("evidence must be a non-empty array")
@@ -117,7 +142,7 @@ def verify_evidence_content(envelope: Any, registry: dict[str, Any], evidence_ro
         for index, item in enumerate(items):
             if not isinstance(item, dict) or set(item) != {"kind", "reference", "sha256", "source_revision"}:
                 raise EvidenceContentError(f"evidence[{index}] has an invalid shape")
-            if item["kind"] not in {"source-file", "test-report", "workflow-log", "artifact", "audit-report"}:
+            if not isinstance(item["kind"], str) or item["kind"] not in {"source-file", "test-report", "workflow-log", "artifact", "audit-report"}:
                 raise EvidenceContentError(f"evidence[{index}] has an invalid kind")
             if item["source_revision"] != revision:
                 raise EvidenceContentError(f"evidence[{index}] is not bound to the pinned revision")
