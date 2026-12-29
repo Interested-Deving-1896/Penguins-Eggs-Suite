@@ -7,7 +7,9 @@ runner and it does not enable either generation backend.
 ## Enforced at the application boundary
 
 - The backend id, source repository, and full source revision must match the
-  selected registry identity and immutable process policy.
+  selected registry identity and immutable process policy. The exact policy
+  object must also be present in the caller's explicit per-backend allowlist;
+  altered executable, argv, cwd, or environment settings are rejected.
 - The executable and working directory must be absolute paths; the executable
   must be a regular executable file and the working directory a directory.
 - The command is an argv vector with a fixed executable, `shell=False`, and
