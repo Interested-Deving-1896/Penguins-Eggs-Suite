@@ -101,6 +101,7 @@ def run_read_only_probe(
     backend: Mapping[str, object],
     policy: BackendProcessPolicy,
     *,
+    allowed_policies: Mapping[str, BackendProcessPolicy],
     request_id: str,
     operation: str = "identity",
     parameters: dict | None = None,
@@ -112,6 +113,8 @@ def run_read_only_probe(
     and no shell. stdout/stderr are drained concurrently with hard byte limits.
     stderr is deliberately discarded and never returned or persisted.
     """
+    if type(allowed_policies) is not dict or allowed_policies.get(policy.backend_id) != policy:
+        raise SupervisorError("process policy is not in the exact executable allowlist")
     executable, cwd, argv, env = _validate_policy(policy, backend, limits)
     request = make_request(
         dict(backend), request_id=request_id, operation=operation, parameters=parameters
