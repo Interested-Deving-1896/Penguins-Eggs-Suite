@@ -27,7 +27,7 @@ class BackendProcessSupervisorTests(unittest.TestCase):
         self.cwd.mkdir()
         self.executable = self.root / "fixture"
         self.executable.write_text(
-            "#!/usr/bin/python3\n"
+            f"#!{sys.executable}\n"
             "import json, sys\n"
             "request = json.loads(sys.stdin.readline())\n"
             "response = {"
@@ -69,14 +69,24 @@ class BackendProcessSupervisorTests(unittest.TestCase):
         with self.assertRaises(SupervisorError):
             run_read_only_probe(backend, bad, allowed_policies={backend["id"]: bad}, request_id="fixture-2")
 
-    def test_rejects_policy_not_in_exact_allowlist(self):\n        backend = self.backends["next"]\n        approved = self.policy(backend)\n        altered = self.policy(backend, argv=("--unapproved",))\n        with self.assertRaises(SupervisorError):\n            run_read_only_probe(\n                backend, altered, allowed_policies={backend["id"]: approved},\n                request_id="fixture-allowlist",\n            )\n\n    def test_rejects_unapproved_environment(self):
+    def test_rejects_policy_not_in_exact_allowlist(self):
+        backend = self.backends["next"]
+        approved = self.policy(backend)
+        altered = self.policy(backend, argv=("--unapproved",))
+        with self.assertRaises(SupervisorError):
+            run_read_only_probe(
+                backend, altered, allowed_policies={backend["id"]: approved},
+                request_id="fixture-allowlist",
+            )
+
+    def test_rejects_unapproved_environment(self):
         backend = self.backends["next"]
         bad = self.policy(backend, environment=(("PATH", "/bin"),))
         with self.assertRaises(SupervisorError):
             run_read_only_probe(backend, bad, allowed_policies={backend["id"]: bad}, request_id="fixture-3")
 
     def test_bounds_stdout_and_kills_fixture(self):
-        self.executable.write_text("#!/usr/bin/python3\nprint('x' * 200000)\n")
+        self.executable.write_text(f"#!{sys.executable}\nprint('x' * 200000)\n")
         self.executable.chmod(0o700)
         backend = self.backends["next"]
         with self.assertRaises(SupervisorError):
@@ -86,7 +96,7 @@ class BackendProcessSupervisorTests(unittest.TestCase):
             )
 
     def test_timeout_kills_fixture(self):
-        self.executable.write_text("#!/usr/bin/python3\nimport time; time.sleep(10)\n")
+        self.executable.write_text(f"#!{sys.executable}\nimport time; time.sleep(10)\n")
         self.executable.chmod(0o700)
         backend = self.backends["next"]
         with self.assertRaises(SupervisorError):
