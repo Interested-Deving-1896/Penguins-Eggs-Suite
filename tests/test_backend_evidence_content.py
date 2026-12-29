@@ -63,7 +63,7 @@ class BackendEvidenceContentTests(unittest.TestCase):
             verify_evidence_content(self.envelope, self.registry, self.root)
 
     def test_rejects_path_traversal_and_absolute_paths(self):
-        for reference in ("../outside", "/etc/passwd", "reports/../../outside"):
+        for reference in ("../outside", "/etc/passwd", "reports/../../outside", "reports/\x00bad"):
             with self.subTest(reference=reference):
                 self.envelope["evidence"][0]["reference"] = reference
                 with self.assertRaises(EvidenceContentError):
