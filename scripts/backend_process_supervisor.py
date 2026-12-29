@@ -177,9 +177,9 @@ def run_read_only_probe(
                         selector.unregister(stream)
                         stream.close()
                     elif kind == "stdout":
-                        stdout.extend(chunk)
-                        if len(stdout) > limits.stdout_bytes:
+                        if len(stdout) + len(chunk) > limits.stdout_bytes:
                             raise SupervisorError("probe stdout exceeded its byte limit")
+                        stdout.extend(chunk)
                     else:
                         stderr_size += len(chunk)
                         if stderr_size > limits.stderr_bytes:
