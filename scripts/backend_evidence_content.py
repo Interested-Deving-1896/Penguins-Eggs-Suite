@@ -26,7 +26,7 @@ class EvidenceContentError(ValueError):
 
 
 def _read_evidence_file(root_fd: int, reference: str) -> tuple[str, int]:
-    if not isinstance(reference, str) or not reference or "\\" in reference:
+    if not isinstance(reference, str) or not reference or "\\" in reference or "\x00" in reference:
         raise EvidenceContentError("evidence reference must be a non-empty POSIX relative path")
     path = PurePosixPath(reference)
     if path.is_absolute() or any(part in ("", ".", "..") for part in path.parts):
