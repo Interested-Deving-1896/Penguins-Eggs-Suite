@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import stat
 import urllib.error
 import urllib.parse
@@ -30,6 +31,7 @@ _MAX_ARCHIVE_BYTES = 128 * 1024 * 1024
 _MAX_UNCOMPRESSED_BYTES = 64 * 1024 * 1024
 _MAX_ARCHIVE_ENTRIES = 256
 _TIMEOUT_SECONDS = 30
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 class ArtifactBindingError(ValueError):
@@ -60,7 +62,7 @@ def _api_json(repository: str, suffix: str, token: str) -> dict[str, Any]:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS) as response:
             if response.status != 200:
                 raise ArtifactBindingError("GitHub API returned a non-success status")
-            payload = json.loads(response.read().decode("utf-8"))
+            payload = json.loads(response.read(4 * 1024 * 1024 + 1).decode("utf-8"))
     except urllib.error.HTTPError as exc:
         raise ArtifactBindingError(
             "GitHub API artifact request failed (HTTP {})".format(exc.code)
@@ -140,13 +142,16 @@ def _safe_archive_member(info: zipfile.ZipInfo) -> bool:
     name = info.filename
     if not isinstance(name, str) or not name or "\x00" in name or "\\" in name:
         return False
-    path = PurePosixPath(name)
-    if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+    if name.startswith("/"):
+        return False
+    checked_name = name[:-1] if info.is_dir() and name.endswith("/") else name
+    parts = checked_name.split("/")
+    if not checked_name or any(part in {"", ".", ".."} for part in parts):
         return False
     mode = (info.external_attr >> 16) & 0xFFFF
     if stat.S_ISLNK(mode):
         return False
-    return not info.is_dir()
+    return True
 
 
 def _digest_archive_member(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> tuple[str, int]:
@@ -167,13 +172,12 @@ def _digest_archive_member(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> t
 
 
 def _verify_archive_file(archive_bytes: bytes, archive_path: str, expected_sha256: str) -> dict[str, Any]:
-    if not isinstance(archive_path, str) or not archive_path or "\x00" in archive_path or "\\" in archive_path:
+    if not isinstance(archive_path, str) or not archive_path or not _SHA256.fullmatch(expected_sha256 or ""):
+        raise ArtifactBindingError("archive path or evidence SHA-256 is malformed")
+    if "\x00" in archive_path or "\\" in archive_path or archive_path.startswith("/"):
         raise ArtifactBindingError("archive_path must be a safe POSIX relative path")
-    path = PurePosixPath(archive_path)
-    if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+    if any(part in {"", ".", ".."} for part in archive_path.split("/")):
         raise ArtifactBindingError("archive_path must not traverse outside the artifact root")
-    if not isinstance(expected_sha256, str) or len(expected_sha256) != 64:
-        raise ArtifactBindingError("evidence SHA-256 is malformed")
     try:
         with zipfile.ZipFile(io.BytesIO(archive_bytes), "r") as archive:
             infos = archive.infolist()
@@ -185,10 +189,13 @@ def _verify_archive_file(archive_bytes: bytes, archive_path: str, expected_sha25
             if len(names) != len(set(names)):
                 raise ArtifactBindingError("artifact archive contains duplicate member names")
             for info in infos:
-                if not info.is_dir() and not _safe_archive_member(info):
+                if not _safe_archive_member(info):
                     raise ArtifactBindingError("artifact archive contains an unsafe member path or type")
-            matches = [info for info in infos if info.filename == archive_path]
-            if len(matches) != 1 or not _safe_archive_member(matches[0]):
+            matches = [
+                info for info in infos
+                if info.filename == archive_path and not info.is_dir()
+            ]
+            if len(matches) != 1:
                 raise ArtifactBindingError("requested evidence file is absent or unsafe in the artifact")
             actual, size = _digest_archive_member(archive, matches[0])
     except ArtifactBindingError:
@@ -282,7 +289,10 @@ def verify_evidence_artifact_bindings(
                 raise ArtifactBindingError("GitHub artifact listing is malformed")
             matches = [
                 item for item in listing["artifacts"]
-                if isinstance(item, dict) and item.get("id") == artifact_id
+                if isinstance(item, dict)
+                and isinstance(item.get("id"), int)
+                and not isinstance(item.get("id"), bool)
+                and item.get("id") == artifact_id
             ]
             if len(matches) != 1:
                 raise ArtifactBindingError("artifact ID is not uniquely attached to the verified run")
@@ -293,7 +303,7 @@ def verify_evidence_artifact_bindings(
                 or artifact.get("expired") is not False
                 or not isinstance(digest, str)
                 or not digest.startswith("sha256:")
-                or len(digest) != 71
+                or not _SHA256.fullmatch(digest[7:])
             ):
                 raise ArtifactBindingError("artifact metadata is expired, mismatched, or lacks a SHA-256 digest")
             archive_bytes = download(envelope["source_repository"], artifact_id, token)
