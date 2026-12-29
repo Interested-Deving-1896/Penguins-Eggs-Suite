@@ -14,7 +14,7 @@ Unknown, mutating, or arbitrary command operations are rejected. Revisions must 
 
 Responses repeat the exact request ID and pinned backend identity. A response is either successful with an object result and null error, or failed with null result and a structured error. Unexpected fields, identity mismatches, mixed success/error payloads, invalid error codes, and non-JSON values are rejected.
 
-Events carry the same identity plus a positive integer sequence number. The stateful validator requires `started` first, contiguous sequence numbers, zero or more `progress` events, and exactly one terminal `completed` or `failed` event. Replays, gaps, repeated starts, and post-terminal events are rejected.
+Events carry the same identity plus a positive integer sequence number. The stateful validator requires `started` first, contiguous sequence numbers, zero or more `progress` events, and exactly one terminal `completed` or `failed` event. Replays, gaps, repeated starts, and post-terminal events are rejected. The stream validator snapshots the request identity at construction; subsequent caller mutation of the original request mapping cannot retarget the stream.
 
 ## Explicit non-capabilities
 
