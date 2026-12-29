@@ -27,7 +27,7 @@ class BackendProcessSupervisorTests(unittest.TestCase):
         self.cwd.mkdir()
         self.executable = self.root / "fixture"
         self.executable.write_text(
-            "#!/usr/bin/env python3\n"
+            "#!/usr/bin/python3\n"
             "import json, sys\n"
             "request = json.loads(sys.stdin.readline())\n"
             "response = {"
@@ -76,7 +76,7 @@ class BackendProcessSupervisorTests(unittest.TestCase):
             run_read_only_probe(backend, bad, request_id="fixture-3")
 
     def test_bounds_stdout_and_kills_fixture(self):
-        self.executable.write_text("#!/usr/bin/env python3\nprint('x' * 200000)\n")
+        self.executable.write_text("#!/usr/bin/python3\nprint('x' * 200000)\n")
         self.executable.chmod(0o700)
         backend = self.backends["next"]
         with self.assertRaises(SupervisorError):
@@ -86,7 +86,7 @@ class BackendProcessSupervisorTests(unittest.TestCase):
             )
 
     def test_timeout_kills_fixture(self):
-        self.executable.write_text("#!/usr/bin/env python3\nimport time; time.sleep(10)\n")
+        self.executable.write_text("#!/usr/bin/python3\nimport time; time.sleep(10)\n")
         self.executable.chmod(0o700)
         backend = self.backends["next"]
         with self.assertRaises(SupervisorError):
