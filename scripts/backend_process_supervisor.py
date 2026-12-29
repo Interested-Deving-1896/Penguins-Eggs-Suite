@@ -6,6 +6,7 @@ backend execution remains disabled until a verified disposable VM is available.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import selectors
@@ -34,6 +35,7 @@ class BackendProcessPolicy:
     source_repository: str
     source_revision: str
     executable: str
+    executable_sha256: str
     working_directory: str
     argv: tuple[str, ...] = ()
     environment: tuple[tuple[str, str], ...] = ()
@@ -62,6 +64,8 @@ def _validate_policy(policy: BackendProcessPolicy, backend: Mapping[str, object]
     cwd = policy.working_directory
     if not os.path.isabs(executable) or not os.path.isabs(cwd):
         raise SupervisorError("executable and working directory must be absolute paths")
+    if len(policy.executable_sha256) != 64 or any(ch not in "0123456789abcdef" for ch in policy.executable_sha256):
+        raise SupervisorError("executable SHA-256 must be 64 lowercase hexadecimal characters")
     try:
         executable_stat = os.stat(executable, follow_symlinks=False)
         cwd_stat = os.stat(cwd, follow_symlinks=False)
@@ -69,6 +73,20 @@ def _validate_policy(policy: BackendProcessPolicy, backend: Mapping[str, object]
         raise SupervisorError("configured executable or working directory is unavailable") from exc
     if not stat.S_ISREG(executable_stat.st_mode) or not os.access(executable, os.X_OK):
         raise SupervisorError("configured executable must be a regular executable file")
+    digest = hashlib.sha256()
+    try:
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+        descriptor = os.open(executable, flags)
+        with os.fdopen(descriptor, "rb") as artifact:
+            opened_stat = os.fstat(artifact.fileno())
+            if not stat.S_ISREG(opened_stat.st_mode) or (opened_stat.st_dev, opened_stat.st_ino) != (executable_stat.st_dev, executable_stat.st_ino):
+                raise SupervisorError("executable changed while its artifact identity was checked")
+            for chunk in iter(lambda: artifact.read(1024 * 1024), b""):
+                digest.update(chunk)
+    except OSError as exc:
+        raise SupervisorError("configured executable artifact could not be hashed") from exc
+    if digest.hexdigest() != policy.executable_sha256:
+        raise SupervisorError("configured executable SHA-256 does not match its approved pin")
     if not stat.S_ISDIR(cwd_stat.st_mode):
         raise SupervisorError("configured working directory must be a directory")
     if not (0 < limits.timeout_seconds <= 30):

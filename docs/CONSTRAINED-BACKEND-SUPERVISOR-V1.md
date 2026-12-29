@@ -12,6 +12,9 @@ runner and it does not enable either generation backend.
   altered executable, argv, cwd, or environment settings are rejected.
 - The executable and working directory must be absolute paths; the executable
   must be a regular executable file and the working directory a directory.
+- Every policy must include the expected lowercase SHA-256 digest of the exact
+  executable file. The supervisor hashes an opened, no-follow file descriptor
+  and checks its inode against the earlier path metadata before launch.
 - The command is an argv vector with a fixed executable, `shell=False`, and
   no shell interpolation.
 - The child receives no inherited environment. Only explicitly configured
@@ -26,7 +29,16 @@ runner and it does not enable either generation backend.
 
 ## Explicit limitations
 
-This implementation currently supports POSIX only. It does not provide
+This implementation currently supports POSIX only. The digest check is a
+pre-launch integrity check, not race-free execution of the hashed file: the
+subprocess API launches by pathname after hashing, so a writable executable
+path could still be replaced between verification and exec. A future VM
+profile must keep the executable and every parent directory immutable and
+read-only for the entire probe. The digest also does not pin interpreters,
+dynamic libraries, plugins, or other dependencies; those require a separately
+verified dependency closure.
+
+It does not provide
 filesystem, network, syscall, CPU, memory, privilege, or namespace isolation.
 A child process can still access resources available to its OS identity.
 Process-group termination is best-effort for descendants that deliberately
@@ -40,8 +52,10 @@ because this supervisor and its contract tests pass.
 
 ## Still required before any real backend probe
 
-1. Review and pin the exact executable artifact and its complete dependency
-   closure; a source revision alone does not pin a built executable.
+1. Keep the executable path immutable and read-only across verification and
+   launch; eliminate the remaining pathname time-of-check/time-of-use window.
+2. Pin and verify the complete interpreter, library, plugin, and dependency
+   closure; a source revision or executable digest alone is insufficient.
 2. Establish the verified disposable VM execution environment, with no host
    mounts, credentials, privileged device access, or production network path.
 3. Add OS-level resource and syscall restrictions and validate cancellation,
