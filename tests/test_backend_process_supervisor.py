@@ -58,7 +58,7 @@ class BackendProcessSupervisorTests(unittest.TestCase):
     def test_runs_only_a_pinned_read_only_fixture(self):
         backend = self.backends["next"]
         result = run_read_only_probe(
-            backend, self.policy(backend), request_id="fixture-1"
+            backend, self.policy(backend), allowed_policies={backend["id"]: self.policy(backend)}, request_id="fixture-1"
         )
         self.assertEqual("ok", result["status"])
         self.assertTrue(result["result"]["fixture"])
@@ -67,13 +67,13 @@ class BackendProcessSupervisorTests(unittest.TestCase):
         backend = self.backends["next"]
         bad = self.policy(backend, source_revision="0" * 40)
         with self.assertRaises(SupervisorError):
-            run_read_only_probe(backend, bad, request_id="fixture-2")
+            run_read_only_probe(backend, bad, allowed_policies={backend["id"]: bad}, request_id="fixture-2")
 
     def test_rejects_unapproved_environment(self):
         backend = self.backends["next"]
         bad = self.policy(backend, environment=(("PATH", "/bin"),))
         with self.assertRaises(SupervisorError):
-            run_read_only_probe(backend, bad, request_id="fixture-3")
+            run_read_only_probe(backend, bad, allowed_policies={backend["id"]: bad}, request_id="fixture-3")
 
     def test_bounds_stdout_and_kills_fixture(self):
         self.executable.write_text("#!/usr/bin/python3\nprint('x' * 200000)\n")
@@ -81,7 +81,7 @@ class BackendProcessSupervisorTests(unittest.TestCase):
         backend = self.backends["next"]
         with self.assertRaises(SupervisorError):
             run_read_only_probe(
-                backend, self.policy(backend), request_id="fixture-4",
+                backend, self.policy(backend), allowed_policies={backend["id"]: self.policy(backend)}, request_id="fixture-4",
                 limits=SupervisorLimits(timeout_seconds=3, stdout_bytes=128, stderr_bytes=128),
             )
 
@@ -91,7 +91,7 @@ class BackendProcessSupervisorTests(unittest.TestCase):
         backend = self.backends["next"]
         with self.assertRaises(SupervisorError):
             run_read_only_probe(
-                backend, self.policy(backend), request_id="fixture-5",
+                backend, self.policy(backend), allowed_policies={backend["id"]: self.policy(backend)}, request_id="fixture-5",
                 limits=SupervisorLimits(timeout_seconds=0.2),
             )
 
