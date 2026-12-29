@@ -55,10 +55,13 @@ because this supervisor and its contract tests pass.
 1. Keep the executable path immutable and read-only across verification and
    launch; eliminate the remaining pathname time-of-check/time-of-use window.
 2. Pin and verify the complete interpreter, library, plugin, and dependency
-   closure; a source revision or executable digest alone is insufficient.
-2. Establish the verified disposable VM execution environment, with no host
-   mounts, credentials, privileged device access, or production network path.
-3. Add OS-level resource and syscall restrictions and validate cancellation,
+   closure using the [artifact closure manifest](BACKEND-ARTIFACT-CLOSURE.md);
+   a source revision or executable digest alone is insufficient.
+3. Establish the verified disposable VM execution environment defined in
+   [VERIFIED-DISPOSABLE-VM-ACCEPTANCE.md](VERIFIED-DISPOSABLE-VM-ACCEPTANCE.md),
+   with no host mounts, credentials, privileged device access, or production
+   network path.
+4. Add OS-level resource and syscall restrictions and validate cancellation,
    descendant cleanup, and hostile-output behavior in that VM.
-4. Complete provenance/licensing and side-effect review for each candidate
+5. Complete provenance/licensing and side-effect review for each candidate
    operation before enabling even a read-only probe.
