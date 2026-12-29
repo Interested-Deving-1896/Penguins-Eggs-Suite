@@ -9,12 +9,34 @@ from typing import Any
 
 from backend_process_protocol import ProtocolError, validate_event
 
+_REQUEST_IDENTITY_FIELDS = (
+    "protocol_version",
+    "request_id",
+    "backend_id",
+    "source_repository",
+    "source_revision",
+)
+
 
 class EventStreamValidator:
     """Require a single ordered lifecycle: started, progress*, terminal."""
 
     def __init__(self, request: dict[str, Any]) -> None:
-        self._request = request
+        # Capture only the immutable identity fields used to bind events.
+        # A caller mutating its request dictionary after construction must not
+        # be able to retarget an already-created stream validator.
+        if type(request) is not dict:
+            raise ProtocolError("request must be an object")
+        if request.get("protocol_version") != "v1":
+            raise ProtocolError("request protocol_version is unsupported")
+        identity: dict[str, str] = {}
+        for key in _REQUEST_IDENTITY_FIELDS[1:]:
+            value = request.get(key)
+            if type(value) is not str or not value:
+                raise ProtocolError(f"request {key} must be non-empty text")
+            identity[key] = value
+        identity["protocol_version"] = "v1"
+        self._request = identity
         self._last_sequence = 0
         self._started = False
         self._terminal = False
