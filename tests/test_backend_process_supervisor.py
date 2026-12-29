@@ -36,7 +36,7 @@ class BackendProcessSupervisorTests(unittest.TestCase):
             "'source_repository':request['source_repository'], "
             "'source_revision':request['source_revision'], "
             "'status':'ok', 'result':{'fixture':True}, 'error':None}\n"
-            "sys.stdout.write(json.dumps(response) + '\n')\n"
+            "sys.stdout.write(json.dumps(response) + '\\n')\n"
         )
         self.executable.chmod(0o700)
 
