@@ -17,6 +17,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+import zlib
 from pathlib import Path, PurePosixPath
 from typing import Any, Callable
 from urllib.parse import urlsplit
@@ -62,7 +63,10 @@ def _api_json(repository: str, suffix: str, token: str) -> dict[str, Any]:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS) as response:
             if response.status != 200:
                 raise ArtifactBindingError("GitHub API returned a non-success status")
-            payload = json.loads(response.read(4 * 1024 * 1024 + 1).decode("utf-8"))
+            raw_payload = response.read(4 * 1024 * 1024 + 1)
+            if len(raw_payload) > 4 * 1024 * 1024:
+                raise ArtifactBindingError("GitHub API artifact response exceeds the size limit")
+            payload = json.loads(raw_payload.decode("utf-8"))
     except urllib.error.HTTPError as exc:
         raise ArtifactBindingError(
             "GitHub API artifact request failed (HTTP {})".format(exc.code)
@@ -149,7 +153,12 @@ def _safe_archive_member(info: zipfile.ZipInfo) -> bool:
     if not checked_name or any(part in {"", ".", ".."} for part in parts):
         return False
     mode = (info.external_attr >> 16) & 0xFFFF
-    if stat.S_ISLNK(mode):
+    file_type = stat.S_IFMT(mode)
+    if file_type not in (0, stat.S_IFREG, stat.S_IFDIR):
+        return False
+    if info.is_dir() and file_type not in (0, stat.S_IFDIR):
+        return False
+    if not info.is_dir() and file_type == stat.S_IFDIR:
         return False
     return True
 
@@ -200,7 +209,7 @@ def _verify_archive_file(archive_bytes: bytes, archive_path: str, expected_sha25
             actual, size = _digest_archive_member(archive, matches[0])
     except ArtifactBindingError:
         raise
-    except (zipfile.BadZipFile, OSError, RuntimeError, NotImplementedError) as exc:
+    except (zipfile.BadZipFile, OSError, RuntimeError, NotImplementedError, zlib.error) as exc:
         raise ArtifactBindingError("artifact archive is invalid or unreadable") from exc
     if actual != expected_sha256:
         raise ArtifactBindingError("artifact evidence file digest does not match the evidence envelope")
@@ -348,11 +357,26 @@ def verify_evidence_artifact_bindings(
 
 
 def _fetch_artifacts(repository: str, run_id: int, token: str) -> dict[str, Any]:
-    return _api_json(
-        repository,
-        "actions/runs/{}/artifacts".format(run_id),
-        token,
-    )
+    artifacts = []
+    total_count = None
+    for page in range(1, 6):
+        payload = _api_json(
+            repository,
+            "actions/runs/{}/artifacts?per_page=100&page={}".format(run_id, page),
+            token,
+        )
+        page_artifacts = payload.get("artifacts")
+        if not isinstance(page_artifacts, list):
+            raise ArtifactBindingError("GitHub artifact listing is malformed")
+        artifacts.extend(page_artifacts)
+        count = payload.get("total_count")
+        if isinstance(count, int) and not isinstance(count, bool):
+            total_count = count
+        if not page_artifacts or (total_count is not None and len(artifacts) >= total_count):
+            break
+    if total_count is not None and len(artifacts) < total_count:
+        raise ArtifactBindingError("GitHub artifact listing exceeds the pagination safety bound")
+    return {"artifacts": artifacts}
 
 
 def main() -> int:
