@@ -41,6 +41,11 @@ def _reject_constant(value: str) -> None:
     raise ManifestError(f"non-standard JSON constant is forbidden: {value}")
 
 
+def _exact_keys(value: dict[str, Any], allowed: set[str], field: str) -> None:
+    unexpected = set(value) - allowed
+    _require(not unexpected, f"{field} contains unsupported fields: {', '.join(sorted(unexpected))}")
+
+
 def _nonempty_string(value: Any, field: str) -> None:
     _require(type(value) is str and bool(value.strip()), f"{field} must be a non-empty string")
 
@@ -63,11 +68,14 @@ def _canonical_guest_path(value: Any, field: str) -> None:
 def validate_manifest(data: Any) -> dict[str, Any]:
     """Validate manifest structure and dependency graph; return the input mapping."""
     _require(type(data) is dict, "manifest must be a JSON object")
+    _exact_keys(data, {"schema_version", "manifest_id", "backend", "target", "operations",
+                       "artifacts", "dependency_edges", "provenance", "signature"}, "manifest")
     _require(data.get("schema_version") == "1.0", "unsupported schema_version")
     _nonempty_string(data.get("manifest_id"), "manifest_id")
 
     backend = data.get("backend")
     _require(type(backend) is dict, "backend must be an object")
+    _exact_keys(backend, {"id", "source_repository", "source_commit"}, "backend")
     _nonempty_string(backend.get("id"), "backend.id")
     _nonempty_string(backend.get("source_repository"), "backend.source_repository")
     _require(type(backend.get("source_commit")) is str and
@@ -76,6 +84,7 @@ def validate_manifest(data: Any) -> dict[str, Any]:
 
     target = data.get("target")
     _require(type(target) is dict, "target must be an object")
+    _exact_keys(target, {"os", "architecture", "abi", "runtime_image_sha256"}, "target")
     for field in ("os", "architecture", "abi"):
         _nonempty_string(target.get(field), f"target.{field}")
     _sha(target.get("runtime_image_sha256"), "target.runtime_image_sha256")
@@ -94,6 +103,7 @@ def validate_manifest(data: Any) -> dict[str, Any]:
     for index, artifact in enumerate(artifacts):
         prefix = f"artifacts[{index}]"
         _require(type(artifact) is dict, f"{prefix} must be an object")
+        _exact_keys(artifact, {"id", "path", "type", "mode", "owner", "size", "sha256"}, prefix)
         artifact_id = artifact.get("id")
         _require(type(artifact_id) is str and _ID.fullmatch(artifact_id) is not None,
                  f"{prefix}.id is invalid")
@@ -121,6 +131,7 @@ def validate_manifest(data: Any) -> dict[str, Any]:
     seen_edges: set[tuple[str, str]] = set()
     for index, edge in enumerate(edges):
         _require(type(edge) is dict, f"dependency_edges[{index}] must be an object")
+        _exact_keys(edge, {"from", "to"}, f"dependency_edges[{index}]")
         parent, dependency = edge.get("from"), edge.get("to")
         _require(type(parent) is str and type(dependency) is str,
                  f"dependency_edges[{index}] endpoints must be strings")
@@ -147,12 +158,14 @@ def validate_manifest(data: Any) -> dict[str, Any]:
 
     provenance = data.get("provenance")
     _require(type(provenance) is dict, "provenance must be an object")
+    _exact_keys(provenance, {"build_recipe_sha256", "toolchain", "evidence_reference"}, "provenance")
     _sha(provenance.get("build_recipe_sha256"), "provenance.build_recipe_sha256")
     _nonempty_string(provenance.get("toolchain"), "provenance.toolchain")
     _nonempty_string(provenance.get("evidence_reference"), "provenance.evidence_reference")
 
     signature = data.get("signature")
     _require(type(signature) is dict, "signature must be an object")
+    _exact_keys(signature, {"signer", "algorithm", "value", "trust_root_reference"}, "signature")
     for field in ("signer", "algorithm", "value", "trust_root_reference"):
         _nonempty_string(signature.get(field), f"signature.{field}")
     return data
