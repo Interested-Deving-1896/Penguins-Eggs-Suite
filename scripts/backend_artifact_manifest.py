@@ -97,7 +97,8 @@ def validate_manifest(data: Any) -> dict[str, Any]:
         _canonical_guest_path(artifact.get("path"), f"{prefix}.path")
         _require(artifact["path"] not in paths, "artifact paths must be unique")
         paths.add(artifact["path"])
-        _require(artifact.get("type") in _ARTIFACT_TYPES, f"{prefix}.type is unsupported")
+        _require(type(artifact.get("type")) is str and artifact["type"] in _ARTIFACT_TYPES,
+                 f"{prefix}.type is unsupported")
         _require(type(artifact.get("mode")) is int and 0 <= artifact["mode"] <= 0o7777,
                  f"{prefix}.mode must be an integer permission mode")
         _nonempty_string(artifact.get("owner"), f"{prefix}.owner")
@@ -113,6 +114,8 @@ def validate_manifest(data: Any) -> dict[str, Any]:
     for index, edge in enumerate(edges):
         _require(type(edge) is dict, f"dependency_edges[{index}] must be an object")
         parent, dependency = edge.get("from"), edge.get("to")
+        _require(type(parent) is str and type(dependency) is str,
+                 f"dependency_edges[{index}] endpoints must be string artifact IDs")
         _require(parent in by_id and dependency in by_id,
                  f"dependency_edges[{index}] references an unknown artifact")
         _require(parent != dependency, "self-dependencies are forbidden")
@@ -121,21 +124,29 @@ def validate_manifest(data: Any) -> dict[str, Any]:
         seen_edges.add(pair)
         adjacency[parent].append(dependency)
 
+    # Use an iterative depth-first traversal so a valid, deeply nested graph
+    # cannot exhaust Python's recursion limit during untrusted manifest parsing.
     visiting: set[str] = set()
     visited: set[str] = set()
-
-    def visit(node: str) -> None:
-        _require(node not in visiting, "dependency graph must be acyclic")
-        if node in visited:
-            return
-        visiting.add(node)
-        for child in adjacency[node]:
-            visit(child)
-        visiting.remove(node)
-        visited.add(node)
-
-    for artifact_id in adjacency:
-        visit(artifact_id)
+    for start in adjacency:
+        if start in visited:
+            continue
+        visiting.add(start)
+        stack: list[tuple[str, int]] = [(start, 0)]
+        while stack:
+            node, child_index = stack[-1]
+            children = adjacency[node]
+            if child_index >= len(children):
+                stack.pop()
+                visiting.remove(node)
+                visited.add(node)
+                continue
+            child = children[child_index]
+            stack[-1] = (node, child_index + 1)
+            _require(child not in visiting, "dependency graph must be acyclic")
+            if child not in visited:
+                visiting.add(child)
+                stack.append((child, 0))
 
     provenance = data.get("provenance")
     _require(type(provenance) is dict, "provenance must be an object")
