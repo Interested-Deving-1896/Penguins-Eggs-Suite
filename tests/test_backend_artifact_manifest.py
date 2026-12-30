@@ -84,6 +84,33 @@ class ArtifactManifestTests(unittest.TestCase):
         with self.assertRaises(ManifestError):
             validate_manifest(data)
 
+    def test_rejects_non_string_artifact_type_without_leaking_type_error(self):
+        data = valid_manifest()
+        data["artifacts"][0]["type"] = []
+        with self.assertRaises(ManifestError):
+            validate_manifest(data)
+
+    def test_rejects_non_string_dependency_ids_without_leaking_type_error(self):
+        data = valid_manifest()
+        data["dependency_edges"][0]["from"] = []
+        with self.assertRaises(ManifestError):
+            validate_manifest(data)
+
+    def test_validates_deep_dependency_graph_without_recursion(self):
+        data = valid_manifest()
+        count = 1200
+        data["artifacts"] = [
+            {"id": f"node-{index}", "path": f"/opt/nodes/{index}",
+             "type": "data", "mode": 0o444, "owner": "root:root",
+             "size": 0, "sha256": "a" * 64}
+            for index in range(count)
+        ]
+        data["dependency_edges"] = [
+            {"from": f"node-{index}", "to": f"node-{index + 1}"}
+            for index in range(count - 1)
+        ]
+        self.assertIs(validate_manifest(data), data)
+
     def test_rejects_dependency_cycle(self):
         data = valid_manifest()
         data["dependency_edges"].append({"from": "runtime", "to": "runner"})
