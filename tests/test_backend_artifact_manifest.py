@@ -56,6 +56,22 @@ class ArtifactManifestTests(unittest.TestCase):
         self.assertEqual("fixture-linux-amd64-v1",
                          validate_manifest(valid_manifest())["manifest_id"])
 
+    def test_rejects_unsupported_fields_at_each_schema_level(self):
+        cases = [
+            ("manifest", lambda d: d.update({"unexpected": True})),
+            ("backend", lambda d: d["backend"].update({"unexpected": True})),
+            ("target", lambda d: d["target"].update({"unexpected": True})),
+            ("artifact", lambda d: d["artifacts"][0].update({"unexpected": True})),
+            ("dependency", lambda d: d["dependency_edges"][0].update({"unexpected": True})),
+            ("provenance", lambda d: d["provenance"].update({"unexpected": True})),
+            ("signature", lambda d: d["signature"].update({"unexpected": True})),
+        ]
+        for label, mutate in cases:
+            data = valid_manifest()
+            mutate(data)
+            with self.subTest(level=label), self.assertRaises(ManifestError):
+                validate_manifest(data)
+
     def test_rejects_duplicate_artifact_ids(self):
         data = valid_manifest()
         data["artifacts"][1]["id"] = "runner"
