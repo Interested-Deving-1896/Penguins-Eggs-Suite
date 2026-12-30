@@ -8,7 +8,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from backend_artifact_manifest import ManifestError, load_manifest, validate_manifest
+from backend_artifact_manifest import (
+    ManifestError, _MAX_ARTIFACTS, _MAX_DEPENDENCY_EDGES,
+    load_manifest, validate_manifest,
+)
 
 
 def valid_manifest():
@@ -53,6 +56,22 @@ class ArtifactManifestTests(unittest.TestCase):
         self.assertEqual("fixture-linux-amd64-v1",
                          validate_manifest(valid_manifest())["manifest_id"])
 
+    def test_rejects_unsupported_fields_at_each_schema_level(self):
+        cases = [
+            ("manifest", lambda d: d.update({"unexpected": True})),
+            ("backend", lambda d: d["backend"].update({"unexpected": True})),
+            ("target", lambda d: d["target"].update({"unexpected": True})),
+            ("artifact", lambda d: d["artifacts"][0].update({"unexpected": True})),
+            ("dependency", lambda d: d["dependency_edges"][0].update({"unexpected": True})),
+            ("provenance", lambda d: d["provenance"].update({"unexpected": True})),
+            ("signature", lambda d: d["signature"].update({"unexpected": True})),
+        ]
+        for label, mutate in cases:
+            data = valid_manifest()
+            mutate(data)
+            with self.subTest(level=label), self.assertRaises(ManifestError):
+                validate_manifest(data)
+
     def test_rejects_duplicate_artifact_ids(self):
         data = valid_manifest()
         data["artifacts"][1]["id"] = "runner"
@@ -78,6 +97,20 @@ class ArtifactManifestTests(unittest.TestCase):
         with self.assertRaises(ManifestError):
             validate_manifest(data)
 
+    def test_rejects_non_string_artifact_type_without_type_error(self):
+        for value in ([], {}, None, 7):
+            data = valid_manifest()
+            data["artifacts"][0]["type"] = value
+            with self.subTest(value=value), self.assertRaises(ManifestError):
+                validate_manifest(data)
+
+    def test_rejects_non_string_dependency_endpoints_without_type_error(self):
+        for value in ([], {}, None, 7):
+            data = valid_manifest()
+            data["dependency_edges"][0]["from"] = value
+            with self.subTest(value=value), self.assertRaises(ManifestError):
+                validate_manifest(data)
+
     def test_rejects_unknown_dependency(self):
         data = valid_manifest()
         data["dependency_edges"][0]["to"] = "missing"
@@ -87,6 +120,32 @@ class ArtifactManifestTests(unittest.TestCase):
     def test_rejects_dependency_cycle(self):
         data = valid_manifest()
         data["dependency_edges"].append({"from": "runtime", "to": "runner"})
+        with self.assertRaises(ManifestError):
+            validate_manifest(data)
+
+    def test_accepts_long_dependency_chain_without_recursion(self):
+        data = valid_manifest()
+        count = 1500
+        data["artifacts"] = [
+            {"id": f"item-{i}", "path": f"/opt/items/{i}", "type": "data",
+             "mode": 0o444, "owner": "root:root", "size": 1, "sha256": "f" * 64}
+            for i in range(count)
+        ]
+        data["dependency_edges"] = [
+            {"from": f"item-{i}", "to": f"item-{i + 1}"}
+            for i in range(count - 1)
+        ]
+        self.assertIs(validate_manifest(data), data)
+
+    def test_rejects_excessive_artifact_count(self):
+        data = valid_manifest()
+        data["artifacts"] = [data["artifacts"][0]] * (_MAX_ARTIFACTS + 1)
+        with self.assertRaises(ManifestError):
+            validate_manifest(data)
+
+    def test_rejects_excessive_edge_count(self):
+        data = valid_manifest()
+        data["dependency_edges"] = [{}] * (_MAX_DEPENDENCY_EDGES + 1)
         with self.assertRaises(ManifestError):
             validate_manifest(data)
 
@@ -100,6 +159,13 @@ class ArtifactManifestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.json"
             path.write_text('{"schema_version":"1.0","schema_version":"1.0"}', encoding="utf-8")
+            with self.assertRaises(ManifestError):
+                load_manifest(str(path))
+
+    def test_rejects_oversized_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_bytes(b" " * (16 * 1024 * 1024 + 1))
             with self.assertRaises(ManifestError):
                 load_manifest(str(path))
 

@@ -14,6 +14,9 @@ _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _COMMIT = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
 _ID = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$")
 _ARTIFACT_TYPES = {"executable", "interpreter", "loader", "library", "plugin", "helper", "data", "config"}
+_MAX_MANIFEST_BYTES = 16 * 1024 * 1024
+_MAX_ARTIFACTS = 10_000
+_MAX_DEPENDENCY_EDGES = 100_000
 
 
 class ManifestError(ValueError):
@@ -38,6 +41,11 @@ def _reject_constant(value: str) -> None:
     raise ManifestError(f"non-standard JSON constant is forbidden: {value}")
 
 
+def _exact_keys(value: dict[str, Any], allowed: set[str], field: str) -> None:
+    unexpected = set(value) - allowed
+    _require(not unexpected, f"{field} contains unsupported fields: {', '.join(sorted(unexpected))}")
+
+
 def _nonempty_string(value: Any, field: str) -> None:
     _require(type(value) is str and bool(value.strip()), f"{field} must be a non-empty string")
 
@@ -60,11 +68,14 @@ def _canonical_guest_path(value: Any, field: str) -> None:
 def validate_manifest(data: Any) -> dict[str, Any]:
     """Validate manifest structure and dependency graph; return the input mapping."""
     _require(type(data) is dict, "manifest must be a JSON object")
+    _exact_keys(data, {"schema_version", "manifest_id", "backend", "target", "operations",
+                       "artifacts", "dependency_edges", "provenance", "signature"}, "manifest")
     _require(data.get("schema_version") == "1.0", "unsupported schema_version")
     _nonempty_string(data.get("manifest_id"), "manifest_id")
 
     backend = data.get("backend")
     _require(type(backend) is dict, "backend must be an object")
+    _exact_keys(backend, {"id", "source_repository", "source_commit"}, "backend")
     _nonempty_string(backend.get("id"), "backend.id")
     _nonempty_string(backend.get("source_repository"), "backend.source_repository")
     _require(type(backend.get("source_commit")) is str and
@@ -73,6 +84,7 @@ def validate_manifest(data: Any) -> dict[str, Any]:
 
     target = data.get("target")
     _require(type(target) is dict, "target must be an object")
+    _exact_keys(target, {"os", "architecture", "abi", "runtime_image_sha256"}, "target")
     for field in ("os", "architecture", "abi"):
         _nonempty_string(target.get(field), f"target.{field}")
     _sha(target.get("runtime_image_sha256"), "target.runtime_image_sha256")
@@ -85,11 +97,13 @@ def validate_manifest(data: Any) -> dict[str, Any]:
 
     artifacts = data.get("artifacts")
     _require(type(artifacts) is list and bool(artifacts), "artifacts must be a non-empty array")
+    _require(len(artifacts) <= _MAX_ARTIFACTS, f"artifacts exceeds limit of {_MAX_ARTIFACTS}")
     by_id: dict[str, dict[str, Any]] = {}
     paths: set[str] = set()
     for index, artifact in enumerate(artifacts):
         prefix = f"artifacts[{index}]"
         _require(type(artifact) is dict, f"{prefix} must be an object")
+        _exact_keys(artifact, {"id", "path", "type", "mode", "owner", "size", "sha256"}, prefix)
         artifact_id = artifact.get("id")
         _require(type(artifact_id) is str and _ID.fullmatch(artifact_id) is not None,
                  f"{prefix}.id is invalid")
@@ -97,7 +111,9 @@ def validate_manifest(data: Any) -> dict[str, Any]:
         _canonical_guest_path(artifact.get("path"), f"{prefix}.path")
         _require(artifact["path"] not in paths, "artifact paths must be unique")
         paths.add(artifact["path"])
-        _require(artifact.get("type") in _ARTIFACT_TYPES, f"{prefix}.type is unsupported")
+        artifact_type = artifact.get("type")
+        _require(type(artifact_type) is str and artifact_type in _ARTIFACT_TYPES,
+                 f"{prefix}.type is unsupported")
         _require(type(artifact.get("mode")) is int and 0 <= artifact["mode"] <= 0o7777,
                  f"{prefix}.mode must be an integer permission mode")
         _nonempty_string(artifact.get("owner"), f"{prefix}.owner")
@@ -108,11 +124,17 @@ def validate_manifest(data: Any) -> dict[str, Any]:
 
     edges = data.get("dependency_edges")
     _require(type(edges) is list, "dependency_edges must be an array")
+    _require(len(edges) <= _MAX_DEPENDENCY_EDGES,
+             f"dependency_edges exceeds limit of {_MAX_DEPENDENCY_EDGES}")
     adjacency: dict[str, list[str]] = {artifact_id: [] for artifact_id in by_id}
+    indegree: dict[str, int] = {artifact_id: 0 for artifact_id in by_id}
     seen_edges: set[tuple[str, str]] = set()
     for index, edge in enumerate(edges):
         _require(type(edge) is dict, f"dependency_edges[{index}] must be an object")
+        _exact_keys(edge, {"from", "to"}, f"dependency_edges[{index}]")
         parent, dependency = edge.get("from"), edge.get("to")
+        _require(type(parent) is str and type(dependency) is str,
+                 f"dependency_edges[{index}] endpoints must be strings")
         _require(parent in by_id and dependency in by_id,
                  f"dependency_edges[{index}] references an unknown artifact")
         _require(parent != dependency, "self-dependencies are forbidden")
@@ -120,44 +142,47 @@ def validate_manifest(data: Any) -> dict[str, Any]:
         _require(pair not in seen_edges, "dependency edges must be unique")
         seen_edges.add(pair)
         adjacency[parent].append(dependency)
+        indegree[dependency] += 1
 
-    visiting: set[str] = set()
-    visited: set[str] = set()
-
-    def visit(node: str) -> None:
-        _require(node not in visiting, "dependency graph must be acyclic")
-        if node in visited:
-            return
-        visiting.add(node)
+    # Kahn's algorithm avoids recursion-depth failures on long, valid chains.
+    ready = [artifact_id for artifact_id, degree in indegree.items() if degree == 0]
+    visited_count = 0
+    while ready:
+        node = ready.pop()
+        visited_count += 1
         for child in adjacency[node]:
-            visit(child)
-        visiting.remove(node)
-        visited.add(node)
-
-    for artifact_id in adjacency:
-        visit(artifact_id)
+            indegree[child] -= 1
+            if indegree[child] == 0:
+                ready.append(child)
+    _require(visited_count == len(by_id), "dependency graph must be acyclic")
 
     provenance = data.get("provenance")
     _require(type(provenance) is dict, "provenance must be an object")
+    _exact_keys(provenance, {"build_recipe_sha256", "toolchain", "evidence_reference"}, "provenance")
     _sha(provenance.get("build_recipe_sha256"), "provenance.build_recipe_sha256")
     _nonempty_string(provenance.get("toolchain"), "provenance.toolchain")
     _nonempty_string(provenance.get("evidence_reference"), "provenance.evidence_reference")
 
     signature = data.get("signature")
     _require(type(signature) is dict, "signature must be an object")
+    _exact_keys(signature, {"signer", "algorithm", "value", "trust_root_reference"}, "signature")
     for field in ("signer", "algorithm", "value", "trust_root_reference"):
         _nonempty_string(signature.get(field), f"signature.{field}")
     return data
 
 
 def load_manifest(path: str) -> dict[str, Any]:
-    """Load strict UTF-8 JSON and validate its structure without side effects."""
+    """Load bounded strict UTF-8 JSON and validate its structure without side effects."""
     try:
-        with open(path, "r", encoding="utf-8") as stream:
-            data = json.load(stream, object_pairs_hook=_unique_object,
-                             parse_constant=_reject_constant)
+        with open(path, "rb") as stream:
+            raw = stream.read(_MAX_MANIFEST_BYTES + 1)
+        _require(len(raw) <= _MAX_MANIFEST_BYTES,
+                 f"manifest exceeds {_MAX_MANIFEST_BYTES} byte limit")
+        text = raw.decode("utf-8", errors="strict")
+        data = json.loads(text, object_pairs_hook=_unique_object,
+                          parse_constant=_reject_constant)
     except ManifestError:
         raise
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise ManifestError("manifest could not be read as strict UTF-8 JSON") from exc
+    except (OSError, UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+        raise ManifestError("manifest could not be read as bounded strict UTF-8 JSON") from exc
     return validate_manifest(data)
