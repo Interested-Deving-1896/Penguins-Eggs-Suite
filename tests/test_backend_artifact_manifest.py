@@ -52,6 +52,13 @@ def valid_manifest():
 
 
 class ArtifactManifestTests(unittest.TestCase):
+    def test_json_schema_matches_validator_resource_and_id_limits(self):
+        schema = json.loads((ROOT / "schemas/backend-artifact-manifest.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(_MAX_ARTIFACTS, schema["properties"]["artifacts"]["maxItems"])
+        self.assertEqual(_MAX_DEPENDENCY_EDGES, schema["properties"]["dependency_edges"]["maxItems"])
+        artifact_id = schema["properties"]["artifacts"]["items"]["properties"]["id"]
+        self.assertEqual("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$", artifact_id["pattern"])
+
     def test_accepts_structurally_valid_manifest(self):
         self.assertEqual("fixture-linux-amd64-v1",
                          validate_manifest(valid_manifest())["manifest_id"])
