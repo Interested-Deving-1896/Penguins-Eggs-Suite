@@ -58,6 +58,11 @@ class ArtifactManifestTests(unittest.TestCase):
         self.assertEqual(_MAX_DEPENDENCY_EDGES, schema["properties"]["dependency_edges"]["maxItems"])
         artifact_id = schema["properties"]["artifacts"]["items"]["properties"]["id"]
         self.assertEqual("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$", artifact_id["pattern"])
+        artifact_path = schema["properties"]["artifacts"]["items"]["properties"]["path"]
+        self.assertEqual(
+            r"^/(?!$)(?![\s\S]*(?:^|/)\.{1,2}(?:/|$))(?![\s\S]*//)(?![\s\S]*\\)(?![\s\S]*[*?])(?![\s\S]*/$)[\s\S]+$",
+            artifact_path["pattern"],
+        )
 
     def test_accepts_structurally_valid_manifest(self):
         self.assertEqual("fixture-linux-amd64-v1",
