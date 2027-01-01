@@ -27,7 +27,7 @@ class ArtifactOperationBindingTests(unittest.TestCase):
                 validate_operation_binding(valid_manifest(), binding)
 
     def test_rejects_target_substitution(self):
-        for field, value in (("os", "other-os"), ("architecture", "other-arch"), ("abi", "other-abi"), ("runtime_image_sha256", "b" * 64)):
+        for field, value in (("os", "other-os"), ("architecture", "other-arch"), ("abi", "other-abi"), ("runtime_image_sha256", "f" * 64)):
             binding = valid_binding(); binding["target"][field] = value
             with self.subTest(field=field), self.assertRaises(OperationBindingError):
                 validate_operation_binding(valid_manifest(), binding)
