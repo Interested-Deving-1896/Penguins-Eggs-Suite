@@ -68,6 +68,42 @@ class ArtifactManifestTests(unittest.TestCase):
         self.assertEqual("fixture-linux-amd64-v1",
                          validate_manifest(valid_manifest())["manifest_id"])
 
+    def test_schema_nonempty_strings_match_validator_whitespace_rule(self):
+        schema = json.loads((ROOT / "schemas/backend-artifact-manifest.schema.json").read_text(encoding="utf-8"))
+        locations = [
+            schema["properties"]["manifest_id"],
+            schema["properties"]["backend"]["properties"]["id"],
+            schema["properties"]["backend"]["properties"]["source_repository"],
+            schema["properties"]["target"]["properties"]["os"],
+            schema["properties"]["target"]["properties"]["architecture"],
+            schema["properties"]["target"]["properties"]["abi"],
+            schema["properties"]["artifacts"]["items"]["properties"]["owner"],
+            schema["properties"]["provenance"]["properties"]["toolchain"],
+            schema["properties"]["provenance"]["properties"]["evidence_reference"],
+            schema["properties"]["signature"]["properties"]["signer"],
+            schema["properties"]["signature"]["properties"]["algorithm"],
+            schema["properties"]["signature"]["properties"]["value"],
+            schema["properties"]["signature"]["properties"]["trust_root_reference"],
+        ]
+        for location in locations:
+            self.assertEqual(1, location["minLength"])
+            self.assertEqual(r"\S", location["pattern"])
+        data = valid_manifest()
+        data["manifest_id"] = "   "
+        with self.assertRaises(ManifestError):
+            validate_manifest(data)
+
+    def test_accepts_schema_integer_numbers_and_rejects_booleans(self):
+        data = valid_manifest()
+        data["artifacts"][0]["mode"] = 365.0
+        data["artifacts"][0]["size"] = 1234.0
+        self.assertIs(validate_manifest(data), data)
+        for field in ("mode", "size"):
+            invalid = valid_manifest()
+            invalid["artifacts"][0][field] = True
+            with self.subTest(field=field), self.assertRaises(ManifestError):
+                validate_manifest(invalid)
+
     def test_rejects_unsupported_fields_at_each_schema_level(self):
         cases = [
             ("manifest", lambda d: d.update({"unexpected": True})),
@@ -97,7 +133,7 @@ class ArtifactManifestTests(unittest.TestCase):
             validate_manifest(data)
 
     def test_rejects_path_traversal_and_wildcards(self):
-        for path in ("/opt/backend/../runner", "/opt/backend/./runner", "/opt//backend/runner", "/opt/backend/runner/", "/", r"/opt\\backend/runner", "/opt/backend/runner?", "/opt/backend/*", "relative/runner"):
+        for path in ("/opt/backend/../runner", "/opt/backend/./runner", "//opt/backend/runner", "/opt//backend/runner", "/opt/backend/runner/", "/", r"/opt\\backend/runner", "/opt/backend/runner?", "/opt/backend/*", "relative/runner"):
             data = valid_manifest()
             data["artifacts"][0]["path"] = path
             with self.subTest(path=path), self.assertRaises(ManifestError):
