@@ -57,6 +57,7 @@ def _sha(value: Any, field: str) -> None:
 
 def _canonical_guest_path(value: Any, field: str) -> None:
     _require(type(value) is str and value.startswith("/"), f"{field} must be an absolute guest path")
+    _require("\\x00" not in value, f"{field} must not contain NUL")
     _require("\\" not in value and "*" not in value and "?" not in value,
              f"{field} must not contain wildcards or backslashes")
     path = PurePosixPath(value)
