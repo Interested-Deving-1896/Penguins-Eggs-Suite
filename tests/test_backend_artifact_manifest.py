@@ -58,6 +58,11 @@ class ArtifactManifestTests(unittest.TestCase):
         self.assertEqual(_MAX_DEPENDENCY_EDGES, schema["properties"]["dependency_edges"]["maxItems"])
         artifact_id = schema["properties"]["artifacts"]["items"]["properties"]["id"]
         self.assertEqual("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$", artifact_id["pattern"])
+        artifact_path = schema["properties"]["artifacts"]["items"]["properties"]["path"]
+        self.assertEqual(
+            r"^/(?!$)(?![\s\S]*(?:^|/)\.{1,2}(?:/|$))(?![\s\S]*//)(?![\s\S]*\\)(?![\s\S]*[*?])(?![\s\S]*/$)[\s\S]+$",
+            artifact_path["pattern"],
+        )
 
     def test_accepts_structurally_valid_manifest(self):
         self.assertEqual("fixture-linux-amd64-v1",
@@ -92,7 +97,7 @@ class ArtifactManifestTests(unittest.TestCase):
             validate_manifest(data)
 
     def test_rejects_path_traversal_and_wildcards(self):
-        for path in ("/opt/backend/../runner", "/opt/backend/*", "relative/runner"):
+        for path in ("/opt/backend/../runner", "/opt/backend/./runner", "/opt//backend/runner", "/opt/backend/runner/", "/", r"/opt\\backend/runner", "/opt/backend/runner?", "/opt/backend/*", "relative/runner"):
             data = valid_manifest()
             data["artifacts"][0]["path"] = path
             with self.subTest(path=path), self.assertRaises(ManifestError):
