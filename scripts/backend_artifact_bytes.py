@@ -1,8 +1,8 @@
-"""Offline verification of manifest-declared artifact bytes.
+"""Offline verification of manifest-declared artifact bytes and metadata.
 
-This verifies regular-file bytes, sizes, and SHA-256 digests beneath an artifact
-root. It does not authenticate the manifest, verify ownership/modes/provenance,
-prove dependency completeness, or establish a race-free immutable store.
+This verifies regular-file bytes, sizes, modes, and caller-mapped ownership
+beneath an artifact root. It does not authenticate the manifest, verify
+provenance, or establish a race-free immutable store.
 """
 from __future__ import annotations
 
@@ -28,6 +28,22 @@ def _require_posix_safe_open() -> None:
         )
     if os.open not in os.supports_dir_fd:
         raise ArtifactVerificationError("platform does not support descriptor-relative open")
+
+
+def _validate_owner_map(owner_map: Any) -> dict[str, tuple[int, int]]:
+    if type(owner_map) is not dict or not owner_map:
+        raise ArtifactVerificationError("an explicit non-empty owner_map is required")
+    result: dict[str, tuple[int, int]] = {}
+    for label, ids in owner_map.items():
+        if type(label) is not str or not label.strip():
+            raise ArtifactVerificationError("owner_map keys must be non-empty owner labels")
+        if (type(ids) is not tuple or len(ids) != 2
+                or any(type(value) is not int or value < 0 for value in ids)):
+            raise ArtifactVerificationError(
+                "owner_map values must be (uid, gid) tuples of non-negative integers"
+            )
+        result[label] = ids
+    return result
 
 
 def _open_artifact(root_fd: int, guest_path: str) -> int:
@@ -57,22 +73,28 @@ def _open_artifact(root_fd: int, guest_path: str) -> int:
 
 def _stable_file_identity(info: os.stat_result) -> tuple[int, ...]:
     return (
-        info.st_dev, info.st_ino, info.st_mode, info.st_size,
-        info.st_mtime_ns, info.st_ctime_ns,
+        info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid,
+        info.st_size, info.st_mtime_ns, info.st_ctime_ns,
     )
 
 
-def verify_artifact_bytes(manifest: Any, artifact_root: str) -> list[dict[str, Any]]:
+def verify_artifact_bytes(
+    manifest: Any,
+    artifact_root: str,
+    *,
+    owner_map: dict[str, tuple[int, int]],
+) -> list[dict[str, Any]]:
     """Verify every declared artifact beneath artifact_root; perform no writes.
 
-    Manifest paths such as /opt/backend/runner map to
-    artifact_root/opt/backend/runner. Every path component is opened relative
-    to a pinned directory descriptor with symlink following disabled.
+    Manifest owner labels are mapped explicitly to host UID/GID pairs by the
+    caller. No account-name lookup or implicit host/guest identity assumption
+    is made. POSIX permission and special-mode bits are compared exactly.
     """
     try:
         validate_manifest(manifest)
     except ManifestError:
         raise
+    owners = _validate_owner_map(owner_map)
     _require_posix_safe_open()
 
     try:
@@ -98,6 +120,23 @@ def verify_artifact_bytes(manifest: Any, artifact_root: str) -> list[dict[str, A
                 if not stat.S_ISREG(before.st_mode):
                     raise ArtifactVerificationError(
                         f"artifact {artifact['id']} is not a regular file"
+                    )
+                expected_owner = owners.get(artifact["owner"])
+                if expected_owner is None:
+                    raise ArtifactVerificationError(
+                        f"artifact {artifact['id']} owner label has no explicit mapping"
+                    )
+                actual_owner = (before.st_uid, before.st_gid)
+                if actual_owner != expected_owner:
+                    raise ArtifactVerificationError(
+                        f"artifact {artifact['id']} owner/group mismatch"
+                    )
+                actual_mode = stat.S_IMODE(before.st_mode)
+                expected_mode = int(artifact["mode"])
+                if actual_mode != expected_mode:
+                    raise ArtifactVerificationError(
+                        f"artifact {artifact['id']} permission mode mismatch: "
+                        f"expected {expected_mode:04o}, got {actual_mode:04o}"
                     )
                 expected_size = artifact["size"]
                 if before.st_size != expected_size:
@@ -136,6 +175,9 @@ def verify_artifact_bytes(manifest: Any, artifact_root: str) -> list[dict[str, A
                     "id": artifact["id"],
                     "path": path,
                     "size": total,
+                    "mode": actual_mode,
+                    "uid": actual_owner[0],
+                    "gid": actual_owner[1],
                     "sha256": actual_digest,
                 })
             finally:
