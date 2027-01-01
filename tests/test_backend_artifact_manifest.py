@@ -1,5 +1,6 @@
 import copy
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -60,7 +61,7 @@ class ArtifactManifestTests(unittest.TestCase):
         self.assertEqual("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$", artifact_id["pattern"])
         artifact_path = schema["properties"]["artifacts"]["items"]["properties"]["path"]
         self.assertEqual(
-            r"^/(?!$)(?![\s\S]*(?:^|/)\.{1,2}(?:/|$))(?![\s\S]*//)(?![\s\S]*\\)(?![\s\S]*[*?])(?![\s\S]*/$)[\s\S]+$",
+            r"^/(?!$)(?![\\s\\S]*\\u0000)(?![\\s\\S]*(?:^|/)\\.{1,2}(?:/|$))(?![\\s\\S]*//)(?![\\s\\S]*\\\\)(?![\\s\\S]*[*?])(?![\\s\\S]*/$)[\\s\\S]+$",
             artifact_path["pattern"],
         )
 
@@ -96,8 +97,13 @@ class ArtifactManifestTests(unittest.TestCase):
         with self.assertRaises(ManifestError):
             validate_manifest(data)
 
+    def test_schema_path_pattern_rejects_nul(self):
+        schema = json.loads((ROOT / "schemas/backend-artifact-manifest.schema.json").read_text(encoding="utf-8"))
+        pattern = schema["properties"]["artifacts"]["items"]["properties"]["path"]["pattern"]
+        self.assertIsNone(re.fullmatch(pattern, "/opt/backend/\\x00runner"))
+
     def test_rejects_path_traversal_and_wildcards(self):
-        for path in ("/opt/backend/../runner", "/opt/backend/./runner", "/opt//backend/runner", "/opt/backend/runner/", "/", r"/opt\\backend/runner", "/opt/backend/runner?", "/opt/backend/*", "relative/runner"):
+        for path in ("/opt/backend/../runner", "/opt/backend/./runner", "/opt//backend/runner", "/opt/backend/runner/", "/", r"/opt\\backend/runner", "/opt/backend/runner?", "/opt/backend/*", "/opt/backend/\\x00runner", "relative/runner"):
             data = valid_manifest()
             data["artifacts"][0]["path"] = path
             with self.subTest(path=path), self.assertRaises(ManifestError):
