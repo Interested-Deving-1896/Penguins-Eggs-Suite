@@ -21,7 +21,7 @@ class ArtifactByteVerificationTests(unittest.TestCase):
             target = root / artifact["path"].lstrip("/")
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(content)
-            target.chmod(artifact["mode"])
+            target.chmod(int(artifact["mode"]))
             artifact["size"] = len(content)
             artifact["sha256"] = hashlib.sha256(content).hexdigest()
 
