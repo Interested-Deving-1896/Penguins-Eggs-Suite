@@ -87,7 +87,7 @@ class ArtifactManifestTests(unittest.TestCase):
         ]
         for location in locations:
             self.assertEqual(1, location["minLength"])
-            self.assertEqual(r"\\S", location["pattern"])
+            self.assertEqual(r"\S", location["pattern"])
         data = valid_manifest()
         data["manifest_id"] = "   "
         with self.assertRaises(ManifestError):
