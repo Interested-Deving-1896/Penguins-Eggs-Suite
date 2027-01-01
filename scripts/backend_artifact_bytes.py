@@ -132,10 +132,11 @@ def verify_artifact_bytes(
                         f"artifact {artifact['id']} owner/group mismatch"
                     )
                 actual_mode = stat.S_IMODE(before.st_mode)
-                if actual_mode != artifact["mode"]:
+                expected_mode = int(artifact["mode"])
+                if actual_mode != expected_mode:
                     raise ArtifactVerificationError(
                         f"artifact {artifact['id']} permission mode mismatch: "
-                        f"expected {artifact['mode']:04o}, got {actual_mode:04o}"
+                        f"expected {expected_mode:04o}, got {actual_mode:04o}"
                     )
                 expected_size = artifact["size"]
                 if before.st_size != expected_size:
