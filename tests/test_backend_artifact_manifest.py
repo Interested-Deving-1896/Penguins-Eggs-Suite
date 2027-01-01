@@ -103,7 +103,7 @@ class ArtifactManifestTests(unittest.TestCase):
         self.assertIsNone(re.fullmatch(pattern, "/opt/backend/\x00runner"))
 
     def test_rejects_path_traversal_and_wildcards(self):
-        for path in ("/opt/backend/../runner", "/opt/backend/./runner", "/opt//backend/runner", "/opt/backend/runner/", "/", r"/opt\\backend/runner", "/opt/backend/runner?", "/opt/backend/*", "/opt/backend/\\x00runner", "relative/runner"):
+        for path in ("/opt/backend/../runner", "/opt/backend/./runner", "/opt//backend/runner", "/opt/backend/runner/", "/", r"/opt\\backend/runner", "/opt/backend/runner?", "/opt/backend/*", "/opt/backend/\x00runner", "relative/runner"):
             data = valid_manifest()
             data["artifacts"][0]["path"] = path
             with self.subTest(path=path), self.assertRaises(ManifestError):
