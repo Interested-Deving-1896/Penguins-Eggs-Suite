@@ -6,6 +6,7 @@ artifact bytes, provenance, trust roots, or runtime isolation.
 from __future__ import annotations
 
 import json
+import math
 import re
 from pathlib import PurePosixPath
 from typing import Any
@@ -48,6 +49,13 @@ def _exact_keys(value: dict[str, Any], allowed: set[str], field: str) -> None:
 
 def _nonempty_string(value: Any, field: str) -> None:
     _require(type(value) is str and bool(value.strip()), f"{field} must be a non-empty string")
+
+
+def _json_schema_integer(value: Any) -> bool:
+    # JSON Schema integer includes mathematically integral JSON numbers such as 1.0.
+    return type(value) is int or (
+        type(value) is float and math.isfinite(value) and value.is_integer()
+    )
 
 
 def _sha(value: Any, field: str) -> None:
@@ -114,10 +122,10 @@ def validate_manifest(data: Any) -> dict[str, Any]:
         artifact_type = artifact.get("type")
         _require(type(artifact_type) is str and artifact_type in _ARTIFACT_TYPES,
                  f"{prefix}.type is unsupported")
-        _require(type(artifact.get("mode")) is int and 0 <= artifact["mode"] <= 0o7777,
+        _require(_json_schema_integer(artifact.get("mode")) and 0 <= artifact["mode"] <= 0o7777,
                  f"{prefix}.mode must be an integer permission mode")
         _nonempty_string(artifact.get("owner"), f"{prefix}.owner")
-        _require(type(artifact.get("size")) is int and artifact["size"] >= 0,
+        _require(_json_schema_integer(artifact.get("size")) and artifact["size"] >= 0,
                  f"{prefix}.size must be a non-negative integer")
         _sha(artifact.get("sha256"), f"{prefix}.sha256")
         by_id[artifact_id] = artifact
