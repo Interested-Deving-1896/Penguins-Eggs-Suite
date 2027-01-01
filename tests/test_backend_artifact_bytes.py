@@ -44,6 +44,16 @@ class ArtifactByteVerificationTests(unittest.TestCase):
         self.assertEqual(os.getegid(), result[0]["gid"])
 
     @unittest.skipUnless(os.name == "posix" and hasattr(os, "O_NOFOLLOW"), "requires POSIX no-follow opens")
+    def test_accepts_schema_integral_float_mode(self):
+        manifest = valid_manifest()
+        manifest["artifacts"][0]["mode"] = float(manifest["artifacts"][0]["mode"])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._tree(root, manifest)
+            result = self._verify(manifest, root)
+        self.assertEqual(0o555, result[0]["mode"])
+
+    @unittest.skipUnless(os.name == "posix" and hasattr(os, "O_NOFOLLOW"), "requires POSIX no-follow opens")
     def test_rejects_digest_mismatch(self):
         manifest = valid_manifest()
         with tempfile.TemporaryDirectory() as directory:
