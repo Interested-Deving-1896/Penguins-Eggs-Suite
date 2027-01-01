@@ -20,7 +20,8 @@
     },
     "manifest_id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "pattern": "\\S"
     },
     "backend": {
       "type": "object",
@@ -33,11 +34,13 @@
       "properties": {
         "id": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "source_repository": {
           "type": "string",
-          "minLength": 3
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "source_commit": {
           "type": "string",
@@ -57,15 +60,18 @@
       "properties": {
         "os": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "architecture": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "abi": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "runtime_image_sha256": {
           "type": "string",
@@ -128,7 +134,8 @@
           },
           "owner": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "size": {
             "type": "integer",
@@ -176,11 +183,13 @@
         },
         "toolchain": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "evidence_reference": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         }
       }
     },
@@ -196,19 +205,23 @@
       "properties": {
         "signer": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "algorithm": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "value": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "trust_root_reference": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         }
       }
     }
