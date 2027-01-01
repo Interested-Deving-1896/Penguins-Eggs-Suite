@@ -6,16 +6,16 @@
   "required": ["schema_version", "binding_id", "backend", "target", "operation", "root_artifact_ids"],
   "properties": {
     "schema_version": {"const": "1.0"},
-    "binding_id": {"type": "string", "minLength": 1, "pattern": "\\\\S"},
+    "binding_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
     "backend": {"type": "object", "additionalProperties": false, "required": ["id", "source_repository", "source_commit"], "properties": {
-      "id": {"type": "string", "minLength": 1, "pattern": "\\\\S"},
-      "source_repository": {"type": "string", "minLength": 1, "pattern": "\\\\S"},
+      "id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+      "source_repository": {"type": "string", "minLength": 1, "pattern": "\\S"},
       "source_commit": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"}
     }},
     "target": {"type": "object", "additionalProperties": false, "required": ["os", "architecture", "abi", "runtime_image_sha256"], "properties": {
-      "os": {"type": "string", "minLength": 1, "pattern": "\\\\S"},
-      "architecture": {"type": "string", "minLength": 1, "pattern": "\\\\S"},
-      "abi": {"type": "string", "minLength": 1, "pattern": "\\\\S"},
+      "os": {"type": "string", "minLength": 1, "pattern": "\\S"},
+      "architecture": {"type": "string", "minLength": 1, "pattern": "\\S"},
+      "abi": {"type": "string", "minLength": 1, "pattern": "\\S"},
       "runtime_image_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
     }},
     "operation": {"enum": ["identity", "diagnostics"]},
